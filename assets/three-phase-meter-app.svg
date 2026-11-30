@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="381" height="831" viewBox="0 0 381 831">
+  <rect width="381" height="831" fill="#edf5f8"/>
+  <g fill="#fff" stroke="#d8e6ed">
+    <rect x="15" y="111" width="351" height="143" rx="18"/>
+    <rect x="15" y="270" width="351" height="176" rx="18"/>
+    <rect x="15" y="462" width="168" height="102" rx="16"/>
+    <rect x="198" y="462" width="168" height="102" rx="16"/>
+    <rect x="15" y="580" width="351" height="109" rx="17"/>
+    <rect x="15" y="705" width="351" height="103" rx="17"/>
+  </g>
+  <g font-family="Arial, sans-serif" fill="#142c3b">
+    <text x="21" y="39" font-size="21" font-weight="700">Three-Phase Energy</text>
+    <text x="21" y="67" font-size="14" fill="#4a6371">Industrial module · Sample dashboard</text>
+    <text x="32" y="147" font-size="14" font-weight="700">TOTAL ENERGY</text>
+    <text x="32" y="201" font-size="37" font-weight="700" fill="#136e8c">1,284.6 kWh</text>
+    <text x="32" y="231" font-size="14">Accumulated consumption</text>
+    <text x="32" y="304" font-size="16" font-weight="700">Phase-to-phase voltage</text>
+    <g font-size="15">
+      <text x="34" y="342">L1–L2</text><text x="341" y="342" text-anchor="end">401 V</text>
+      <text x="34" y="380">L2–L3</text><text x="341" y="380" text-anchor="end">398 V</text>
+      <text x="34" y="418">L3–L1</text><text x="341" y="418" text-anchor="end">400 V</text>
+    </g>
+    <text x="32" y="493" font-size="13">POWER FACTOR</text>
+    <text x="32" y="538" font-size="27" font-weight="700">0.98</text>
+    <text x="216" y="493" font-size="13">ACTIVE POWER</text>
+    <text x="216" y="538" font-size="27" font-weight="700">7.42 kW</text>
+    <text x="32" y="614" font-size="16" font-weight="700">Phase status</text>
+    <g font-size="13" font-weight="700" fill="#17674f">
+      <text x="50" y="658">L1 ON</text><text x="155" y="658">L2 ON</text><text x="260" y="658">L3 ON</text>
+    </g>
+    <text x="32" y="740" font-size="16" font-weight="700">Alerts</text>
+    <text x="32" y="774" font-size="14" fill="#4a6371">No active overcurrent alerts</text>
+  </g>
+  <path d="M32 354h316M32 392h316" stroke="#d8e6ed"/>
+</svg>

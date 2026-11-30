@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+.embedded-control-dock {
+  --dock-ink: #000;
+  --dock-surface: #f0f0f0;
+  --dock-border: #c8c8c8;
+  --dock-tint: #dfdfdf;
+}
+
+.embedded-control-dock .control-dock-surface,
+.embedded-control-dock :is(button, label, select) {
+  background: var(--dock-surface);
+  border-color: var(--dock-border);
+  color: var(--dock-ink);
+}
+
+.embedded-control-dock :is(.control-dock-tabs, .border-t) {
+  border-color: var(--dock-border);
+}
+
+.embedded-control-dock .control-dock-tabs {
+  background: var(--dock-surface);
+}
+
+.embedded-control-dock :is(button[aria-pressed="true"], button:hover, label:hover) {
+  background: var(--dock-tint);
+  border-color: var(--dock-ink);
+  color: var(--dock-ink);
+}
+
+.embedded-control-dock :is(svg, .text-slate-400, .text-slate-300, .text-cyan-400) {
+  color: var(--dock-ink);
+}
+
+.embedded-control-dock :is(button, select):focus-visible,
+.embedded-control-dock label:focus-within {
+  outline: 2px solid var(--dock-ink);
+  outline-offset: 2px;
+}
+
+.embedded-control-dock input[type="range"] {
+  background: var(--dock-border);
+  accent-color: var(--dock-ink);
+}
+
+.embedded-control-dock button.control-dock-reopen {
+  padding: 0.25rem;
+  background: #18181b;
+  color: #fff;
+}
+
+.control-dock-reopen-icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--dock-surface);
+}
+
+.embedded-control-dock .control-dock-reopen:focus-visible {
+  outline-color: #fff;
+}

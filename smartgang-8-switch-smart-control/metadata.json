@@ -1,0 +1,6 @@
+{
+  "name": "SmartGang 8-Switch Smart Control",
+  "description": "Interactive 3D 8-Gang Smart Switch wall control mobile application with real-time gang synchronization, tactile haptics, energy telemetry, and scene automation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

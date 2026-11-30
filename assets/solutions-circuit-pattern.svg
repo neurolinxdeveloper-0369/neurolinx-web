@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="280" viewBox="0 0 450 280">
+  <g fill="none" stroke="#d9dadd" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M37 44h13m0-9v18m7-18v18m0-9h13"/>
+    <path d="M189 44h6l3-5 5 10 5-10 5 10 3-5h7"/>
+    <circle cx="358" cy="44" r="12"/>
+    <rect x="120" y="130" width="26" height="22" rx="3"/>
+    <circle cx="128" cy="141" r="2"/>
+    <circle cx="138" cy="141" r="2"/>
+    <path d="M128 130v-4m10 4v-4m-10 30v-4m10 4v-4"/>
+    <path d="M287 147h9l9-10h13"/>
+    <circle cx="284" cy="147" r="3"/>
+    <circle cx="321" cy="137" r="3"/>
+    <circle cx="67" cy="231" r="12"/>
+    <path d="M203 231h8v-7h21v14h-21v-7m21 0h8"/>
+    <path d="M359 231h8v-9h18v18h-18v-9m18 0h8m-22-5 10 10m0-10-10 10"/>
+  </g>
+  <g fill="#cfd1d5" font-family="Arial, sans-serif" font-size="9" font-weight="600" text-anchor="middle">
+    <text x="358" y="47">Ph</text>
+    <text x="67" y="234">N</text>
+  </g>
+</svg>

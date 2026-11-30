@@ -1,0 +1,20 @@
+{
+  "name": "neurolinx-hero",
+  "version": "1.0.0",
+  "description": "Total black hero page for Neurolinx",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "neurolinx",
+    "hero",
+    "landing-page"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "three": "0.186.1"
+  }
+}

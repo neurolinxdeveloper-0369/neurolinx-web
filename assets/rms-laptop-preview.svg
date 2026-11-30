@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="338" viewBox="0 0 560 338">
+  <defs>
+    <linearGradient id="base" x2="0" y2="1">
+      <stop stop-color="#d7d8da"/><stop offset="1" stop-color="#777a81"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#242832" stop-opacity=".36"/><stop offset="1" stop-color="#242832" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="280" cy="323" rx="261" ry="12" fill="url(#shadow)"/>
+  <rect x="38" y="12" width="484" height="296" rx="16" fill="#22252b" stroke="#565b63" stroke-width="2"/>
+  <rect x="50" y="25" width="460" height="267" rx="7" fill="#e4eff3"/>
+  <circle cx="280" cy="19" r="2" fill="#62666d"/>
+  <path d="M51 72h458" stroke="#afc6cf"/>
+  <g font-family="Arial, sans-serif" fill="#183c49">
+    <text x="72" y="56" font-size="20" font-weight="700">RMS</text>
+    <text x="124" y="55" font-size="12">Generation overview</text>
+    <text x="438" y="54" font-size="9">Sample data</text>
+    <rect x="69" y="87" width="204" height="127" rx="10" fill="#bad3de"/>
+    <rect x="287" y="87" width="204" height="127" rx="10" fill="#f4e5bf"/>
+    <text x="83" y="110" font-size="13" font-weight="700">Wind generation</text>
+    <text x="301" y="110" font-size="13" font-weight="700" fill="#5e451d">Solar generation</text>
+    <text x="83" y="137" font-size="21" font-weight="700">32.4 kW</text>
+    <text x="301" y="137" font-size="21" font-weight="700" fill="#5e451d">18.6 kW</text>
+    <rect x="69" y="224" width="422" height="51" rx="8" fill="#fff"/>
+    <text x="83" y="250" font-size="12" font-weight="700">Output trend</text>
+  </g>
+  <path d="M69 194q44-17 89 0t115-4v14q0 10-10 10H79q-10 0-10-10Z" fill="#99b8c4"/>
+  <path d="m190 201 4-53h5l6 53zm7-55-3-27 5-2 4 15-4 14 28 14-2 5-16-3-12-13-24 19-4-5 11-13Z" fill="#f6fafb"/>
+  <circle cx="197" cy="147" r="4" fill="#5d7c8b"/>
+  <circle cx="451" cy="133" r="13" fill="#e1b75e"/>
+  <path d="M287 195q45-22 87-5t117 5v9q0 10-10 10H297q-10 0-10-10Z" fill="#dfc997"/>
+  <path d="M395 195h59m-45 0 8-20m26 20-6-20" stroke="#897147" stroke-width="3" stroke-linecap="round"/>
+  <path d="M407 151h64l-17 29h-64Z" fill="#415e6c" stroke="#fbf1d1" stroke-width="2"/>
+  <path d="M401 161h64m-70 9h64m-36-19-17 29m33-29-17 29m33-29-17 29" stroke="#afc4c9"/>
+  <path d="M185 239h292m-292 13h292m-292 12h292" stroke="#dfebef"/>
+  <path d="m185 259 32-8 29 3 29-9 30 3 30-8 29 10 32-12 31 4 50-8" fill="none" stroke="#508598" stroke-width="2" stroke-linecap="round"/>
+  <path d="M185 263c76 0 90-24 152-24s77 24 140 24" fill="none" stroke="#b38331" stroke-width="2" stroke-linecap="round"/>
+  <path d="M14 300h532v5q-11 10-51 10H65q-40 0-51-10Z" fill="url(#base)"/>
+  <path d="M244 300h72q-3 5-10 5h-52q-7 0-10-5Z" fill="#84878e"/>
+</svg>

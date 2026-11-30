@@ -1,162 +1,65 @@
-# Neurolinx Platform
+# Neurolinx Landing Page
 
-Next-generation technology company and e-commerce platform foundation.
+- **Hero Section (Total Black)**:
+  - Top-left original logo (`assets/logo.png`).
+  - **Center Navigation**:
+    - Lines replaced with **dots** `•`.
+    - Text size refined (`0.875rem`) with pure white color (`#ffffff`).
+    - On hover, text transitions to **brand red** (`#c8370b`).
+  - Top-right "Experience View" button with red body, dark squircle arrow container, and rolling hover effect.
+  - Left hero text:
+    - **Headline**: **Engineering Intelligence Into** (Line 1) / **Every <span style="color:#c8370b">Connection</span>** (Line 2, Connection in red), with refined reduced font size.
+    - **Subtext**: *"From smart buildings and energy management to railway safety, industrial IoT, and intelligent software"* followed by *"—we deliver innovative technology for smarter, safer, and more efficient operations."* formatted on its own single line.
+  - Right hero text: `// SINCE - 2024 //`, description, and **Explore Our Capabilities** button.
 
-This repository contains the **production-grade project foundation** for Neurolinx. Feature development (homepage, products, cart, 3D viewer, admin modules, etc.) is intentionally deferred until later tasks.
+- **2nd Page / Section (`#F8F8F8` with Animated Noise & 5 Vertical Lines)**:
+  - **Background**: `#F8F8F8` with animated film-grain texture (`opacity: 0.14`).
+  - **5 Vertical Grid Lines**: Subtle vertical dashed lines evenly spaced across the entire page behind the text.
+  - **Left Column** (Starts immediately after 1st line `16.67%`):
+    - **Badge**: `● Our Story` (red dot indicator `border-radius: 50%`, interactive red border hover effect).
+    - **Purpose Statement in Quotations**: *“Our purpose is simple: make critical systems visible, reliable, efficient, and intelligent.”* (formatted in one single unbroken line with vertical red accent bar).
+  - **Right Column** (Starts at center between 2nd & 3rd lines `41.67%`):
+    - **Headline**: **Driven by technology, backed by experience, focused on <span style="color:#c8370b">manufacturing</span> excellence**.
+    - **Story Content**:
+      - Paragraph 1: *"We are an engineering-driven technology company specializing in **electronics, automation, communication, software, and intelligent systems**. From smart home solutions and IoT devices to industrial communication, enterprise software, and railway safety systems, we develop innovative solutions for real-world challenges."*
+      - Paragraph 2: *"Today, we are advancing toward an integrated ecosystem of **hardware, cloud technology, AI, robotics, and custom silicon**, shaping the future of intelligent automation."*
+    - **Actions**: **Learn More About Us [→]** & **Download Brochure ↓**.
 
-The complete product and architecture specification lives in [`docs/`](./docs/README.md). Do not contradict those documents when implementing features.
+- **3rd Page / Section (`#F8F8F8` with Animated Noise & 5 Vertical Lines)**:
+  - **Background**: Identical to 2nd page (`#F8F8F8` with animated film-grain noise with increased opacity `0.22` for clear visibility and 5 vertical dashed grid lines).
+  - **No extra text** added, exactly as requested.
+  - **Vertical Column at First Line (`16.67%`)**:
+    - **One at Top**: `■ How it works` pill button.
+    - **One at Below**: `■ Who we serve` pill button.
+    - Wrapped in a dedicated vertical column (`flex-direction: column; justify-content: space-between;`) along the 1st line, preventing any side-by-side wrapping on any screen size.
 
-## Architecture
+- **4th Page / Section (`#F8F8F8` with Animated Noise & 5 Vertical Lines)**:
+  - **Background**: Identical `#F8F8F8` styling with animated noise texture overlay and 5 vertical dashed grid lines.
+  - **Badge Button at First Line**:
+    - `■ Why customer choose us` pill badge button positioned directly at the 1st line (`16.67%`).
 
-```text
-USER
-  │
-  ▼
-React frontends
-  ├── frontend/   (public: corporate + shop + account)  → docs apps/web
-  └── admin/      (admin platform)                      → docs apps/admin
-  │
-  ▼
-REST API  (/api, /api/v1)
-  │
-  ▼
-Spring Boot (backend/)
-  │
-  ├── PostgreSQL
-  ├── Redis
-  └── File / media storage (later)
-```
+- **Footer Section (Updated Text Details from Image 2 with Background Preserved)**:
+  - **Dark Ambient Background (Preserved)**: Deep black `#060608` with warm amber-red radial ambient glow anchored in the bottom-right corner.
+  - **Vertical Grid Lines (Preserved)**: 5 vertical dashed grid lines aligned with the page structure.
+  - **Watermark (Preserved)**: Giant faint uppercase `MANUFACTURING ®` letters spanning across the footer base with red ambient glow shining through.
+  - **Updated 5 Columns Content**:
+    1. **Brand**: Neurolinx Global Private Limited logo, mission statement (*"Pioneering the future of electronics, automation, and AI robotics systems. Engineered for the next generation."*), and circular social buttons for LinkedIn and Twitter.
+    2. **PRODUCTS**: Smart Home Automation, Non-UV Disinfection Light, Railways, FogPASS Device, Power Supply & Drivers.
+    3. **SOLUTIONS**: Remote Monitoring System & Smart Metering, Internet of Things, Fab Foundry, Chip-Level Designing, Robotics & AI, POS Application.
+    4. **COMPANY**: About Us, Leadership Team, Careers, Global Offices, Contact Us.
+    5. **CONTACT**:
+       - Phone: `+91 7013486961`, `+91 8074067851`
+       - Email: `support@neurolinx.in`
+       - Address: `C12/A, Industrial Area, Kushaiguda, Hyderabad, Secunderabad, Telangana 500062`
+  - **Bottom Bar**:
+    - Left: `© 2026 Neurolinx Global Private Limited. All rights reserved.`
+    - Right: `Privacy Policy` and `Terms of Service`.
 
-## Technology stack
+---
 
-| Layer | Stack |
-| --- | --- |
-| Public & Admin UI | React, TypeScript, Vite, React Router, Tailwind CSS |
-| State | Zustand + TanStack Query |
-| Motion / 3D (public) | GSAP, Framer Motion, Lenis, Three.js, R3F, Drei |
-| Icons | Lucide |
-| API | Java 21, Spring Boot 3.4, Spring Security, JPA, Flyway, OpenAPI |
-| Data | PostgreSQL 16, Redis 7 |
-| Local infra | Docker Compose (Postgres + Redis) |
+## 🚀 Live Preview
 
-> Naming note: Task 03 uses top-level `frontend/` and `admin/`. These map 1:1 to the documented `apps/web` and `apps/admin` boundaries (ADR-001).
+The local server is running:
+👉 **[http://localhost:3001](http://localhost:3001)**
 
-## Repository structure
-
-```text
-├── frontend/           Public React application
-├── admin/              Admin React application
-├── backend/            Spring Boot API
-├── docs/               Single source of truth (requirements + ADRs)
-├── infrastructure/     Docker, Nginx, DB, monitoring templates
-├── scripts/            Developer helper scripts
-├── 3d-assets/          3D source assets (gitignored binaries)
-├── media/              Local media placeholder
-├── tests/              Cross-cutting E2E/API test homes
-├── .github/            CI workflows
-├── docker-compose.yml  Postgres + Redis for local development
-├── .env.example        Environment placeholders (no secrets)
-└── README.md
-```
-
-## Prerequisites
-
-- Node.js 22+ and npm
-- Java 21 (Temurin recommended)
-- Docker Desktop (for Postgres + Redis)
-
-## Environment configuration
-
-```bash
-cp .env.example .env
-cp frontend/.env.example frontend/.env
-cp admin/.env.example admin/.env
-```
-
-Leave `VITE_API_BASE_URL` empty in local development to use the Vite `/api` proxy to `http://localhost:8080`.
-
-Never commit real credentials. Never commit a populated `.env`.
-
-## Infrastructure startup
-
-```bash
-docker compose up -d
-docker compose config   # validate compose file
-docker compose ps
-```
-
-## Backend startup
-
-```bash
-cd backend
-./mvnw spring-boot:run
-# Windows:
-.\mvnw.cmd spring-boot:run
-```
-
-Health checks:
-
-- `GET http://localhost:8080/api/health` → `{ "status": "UP" }`
-- `GET http://localhost:8080/api/v1/health` → `{ "status": "UP" }`
-
-Useful Maven commands:
-
-```bash
-./mvnw test
-./mvnw -DskipTests package
-```
-
-## Frontend startup (public)
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Other commands:
-
-```bash
-npm run lint
-npm run typecheck
-npm run build
-```
-
-## Admin startup
-
-```bash
-cd admin
-npm install
-npm run dev
-```
-
-Admin runs on port **5174** by default (public on **5173**).
-
-## Documentation
-
-| Start here | Path |
-| --- | --- |
-| Docs index | [docs/README.md](./docs/README.md) |
-| Vision | [docs/00_PROJECT_VISION.md](./docs/00_PROJECT_VISION.md) |
-| Audit status | [docs/00_DOCUMENTATION_STATUS.md](./docs/00_DOCUMENTATION_STATUS.md) |
-| ADRs | [docs/ADR/README.md](./docs/ADR/README.md) |
-| Master specification | `Neurolinx — Next-Generation Technology & E-Commerce Platform.md` |
-
-## Foundation scope
-
-Included now:
-
-- App shells, routing foundations, theme tokens
-- API client + health check wiring
-- Auth session integration points (no auth UI yet)
-- Backend health API, security baseline, exception handler, Flyway baseline
-- Docker Compose for Postgres + Redis
-
-Not included yet (later tasks):
-
-- Homepage / marketing pages
-- Product catalog & database schema
-- Cart, checkout, payments
-- Authentication UI
-- Admin CRUD modules
-- 3D product viewer experiences
+Or open [`index.html`](./index.html) directly in any browser.
