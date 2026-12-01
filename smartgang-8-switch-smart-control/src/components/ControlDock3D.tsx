@@ -26,6 +26,7 @@ interface ControlDock3DProps {
   collapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
   children?: React.ReactNode;
+  modulars?: React.ReactNode;
 }
 
 export const ControlDock3D: React.FC<ControlDock3DProps> = ({
@@ -42,6 +43,7 @@ export const ControlDock3D: React.FC<ControlDock3DProps> = ({
   collapsed,
   onCollapsedChange,
   children,
+  modulars,
 }) => {
   const [localCollapsed, setLocalCollapsed] = useState(false);
   const isCollapsed = collapsed ?? localCollapsed;
@@ -121,7 +123,7 @@ export const ControlDock3D: React.FC<ControlDock3DProps> = ({
               }`}
             >
               <Palette className="w-3.5 h-3.5" />
-              <span>Faceplate Finishes</span>
+              <span>{modulars ? 'Modulars' : 'Faceplate Finishes'}</span>
             </button>
 
             <button
@@ -190,7 +192,7 @@ export const ControlDock3D: React.FC<ControlDock3DProps> = ({
             </div>
           )}
 
-          {activeTab === 'finishes' && (
+          {activeTab === 'finishes' && (modulars ?? (
             <div className={embedded ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-2 sm:grid-cols-4 gap-2'}>
               {Object.values(SWITCH_FINISHES).map((item) => (
                 <button
@@ -212,7 +214,7 @@ export const ControlDock3D: React.FC<ControlDock3DProps> = ({
                 </button>
               ))}
             </div>
-          )}
+          ))}
 
           {activeTab === 'angles' && (
             <div className={embedded ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-2 sm:grid-cols-4 gap-2'}>

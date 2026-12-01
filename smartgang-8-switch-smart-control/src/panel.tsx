@@ -1,20 +1,57 @@
 import { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Lightbulb, Wind, Zap } from 'lucide-react';
 import { Switch3DScene, type FaceplateOverlay } from './components/Switch3DScene.tsx';
 import { ControlDock3D } from './components/ControlDock3D.tsx';
 import { playSwitchClickSound } from './utils/audioFeedback.ts';
 import type { SwitchFinish } from './utils/switchLogic.ts';
 import { INITIAL_GANGS, toggleGangState } from './utils/switchLogic.ts';
 import './index.css';
+import appPreview from './touch-panel-app.jpg';
+
+const MODULE_DIMENSIONS = {
+  '2M': [85, 85, 25],
+  '4M': [144, 89, 25],
+  '8M Horizontal': [235, 85, 25],
+  '8M Square': [145, 145, 25],
+  '16M': [235, 160, 25],
+} as const;
+type Module = keyof typeof MODULE_DIMENSIONS | 'Custom';
+type Dimensions = readonly [number, number, number];
+
+const APP_SWITCHES = [
+  { name: 'Fan 2', icon: 'fan', Icon: Wind, x: 98, y: 397 },
+  { name: 'Switch 2', icon: 'fan', Icon: Wind, x: 207, y: 397 },
+  { name: 'Switch 3', icon: 'lightbulb', Icon: Lightbulb, x: 314, y: 397 },
+  { name: 'Switch 4', icon: 'power', Icon: Zap, x: 98, y: 522 },
+  { name: 'Light 1', icon: 'lightbulb', Icon: Lightbulb, x: 207, y: 522 },
+  { name: 'Light 2', icon: 'lightbulb', Icon: Lightbulb, x: 314, y: 522 },
+  { name: 'Fan 1', icon: 'fan', Icon: Wind, x: 152, y: 646 },
+  { name: 'Light 3', icon: 'lightbulb', Icon: Lightbulb, x: 261, y: 646 },
+] as const;
 
 function SmartGangPanel() {
-  const [gangs, setGangs] = useState(INITIAL_GANGS);
+  const bottomDock = new URLSearchParams(window.location.search).get('layout') === 'bottom';
+  const [gangs, setGangs] = useState(() => bottomDock ? INITIAL_GANGS.map((gang, index) => {
+    const { name, icon } = APP_SWITCHES[index];
+    return { ...gang, name, icon, isOn: false };
+  }) : INITIAL_GANGS);
+  const [moduleSize, setModuleSize] = useState<Module>('8M Horizontal');
+  const [minimumModule, setMinimumModule] = useState<Exclude<Module, 'Custom'>>('8M Horizontal');
+  const [customDimensions, setCustomDimensions] = useState(['235', '85']);
+  const [appliedDimensions, setAppliedDimensions] = useState<Dimensions>(MODULE_DIMENSIONS['8M Horizontal']);
+  const [dimensionError, setDimensionError] = useState('');
+  const [minWidth, minHeight, fixedDepth] = MODULE_DIMENSIONS[minimumModule];
+  const dimensions = moduleSize === 'Custom' ? appliedDimensions : MODULE_DIMENSIONS[moduleSize];
+  const [width, height, depth] = dimensions;
+  const fit = Math.min(1, 260 / width, 160 / height, 100 / depth);
+  const activeCount = gangs.filter((gang) => gang.isOn).length;
   const [finish, setFinish] = useState<SwitchFinish>('obsidian');
   const [explodedFactor, setExplodedFactor] = useState(0);
   const [cameraPreset, setCameraPreset] = useState<'front' | 'isometric' | 'side' | 'macro'>('isometric');
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [resetVersion, setResetVersion] = useState(0);
-  const [controlsCollapsed, setControlsCollapsed] = useState(() => window.innerWidth < 460);
+  const [controlsCollapsed, setControlsCollapsed] = useState(() => bottomDock || window.innerWidth < 460);
   const [artwork, setArtwork] = useState<{ image: HTMLImageElement; name: string } | null>(null);
   const [artworkError, setArtworkError] = useState('');
   const [faceplateOverlay, setFaceplateOverlay] = useState<FaceplateOverlay>('dark');
@@ -46,29 +83,99 @@ function SmartGangPanel() {
 
   return (
     <main className={`relative flex h-full flex-col gap-2 p-1 font-sans ${
-      controlsCollapsed ? '' : 'min-[700px]:grid min-[700px]:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] min-[700px]:grid-rows-[minmax(0,1fr)] min-[700px]:gap-4'
+      bottomDock ? 'modular-showcase' : controlsCollapsed ? '' : 'min-[700px]:grid min-[700px]:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] min-[700px]:grid-rows-[minmax(0,1fr)] min-[700px]:gap-4'
     }`}>
-      <div className="min-h-0 min-w-0 flex-1">
-        <Switch3DScene
-          gangs={gangs}
-          onToggleGang={toggleGang}
-          finish={finish}
-          explodedFactor={explodedFactor}
-          cameraPreset={cameraPreset}
-          soundEnabled={soundEnabled}
-          transparentBackdrop
-          iconsOnly
-          expandedView={controlsCollapsed}
-          faceplateArtwork={canUseArtwork ? artwork?.image : undefined}
-          faceplateOverlay={faceplateOverlay}
-          resetVersion={resetVersion}
-        />
+      <div className={bottomDock ? 'modular-preview min-h-0 flex-1' : 'min-h-0 min-w-0 flex-1'}>
+        <div className="h-full min-h-0 min-w-0">
+          <Switch3DScene
+            gangs={gangs}
+            onToggleGang={toggleGang}
+            finish={finish}
+            explodedFactor={explodedFactor}
+            cameraPreset={cameraPreset}
+            soundEnabled={soundEnabled}
+            transparentBackdrop
+            iconsOnly
+            expandedView={bottomDock || controlsCollapsed}
+            faceplateArtwork={canUseArtwork ? artwork?.image : undefined}
+            faceplateOverlay={faceplateOverlay}
+            resetVersion={resetVersion}
+            plateScale={bottomDock ? [width / 235 * fit, height / (235 * 2.36 / 4.56) * fit, depth / 25 * fit] : undefined}
+          />
+        </div>
+        {bottomDock && (
+          <div className="modular-app-preview">
+            <div className="modular-app-screen">
+              <img src={appPreview} alt="TP8 capacitive touch panel in the mobile app" width="417" height="872" />
+              <span className="app-preview-location app-preview-location-nav" aria-hidden="true">Living Area</span>
+              <span className="app-preview-location app-preview-location-title">Living Area</span>
+              {APP_SWITCHES.map(({ name, Icon, x, y }, index) => (
+                <button key={name} className="app-preview-switch" type="button" aria-label={name}
+                  aria-pressed={gangs[index].isOn} onClick={() => toggleGang(gangs[index].id)}
+                  style={{ left: `${x / 417 * 100}%`, top: `${y / 872 * 100}%` }}>
+                  <Icon aria-hidden="true" />
+                </button>
+              ))}
+              <button className="app-preview-all-off" type="button"
+                onClick={() => setGangs((current) => current.map((gang) => gang.isOn ? toggleGangState([gang], gang.id)[0] : gang))}>
+                All off
+              </button>
+              <span className="app-preview-count" aria-live="polite">{activeCount} / 8 ON</span>
+            </div>
+          </div>
+        )}
       </div>
-      <div className={controlsCollapsed
+      <div className={bottomDock
+        ? 'bottom-control-dock'
+        : controlsCollapsed
         ? 'absolute top-1 right-1 z-40'
         : 'min-w-0 self-center min-[700px]:max-h-full min-[700px]:overflow-y-auto'}>
         <ControlDock3D
           embedded
+          modulars={bottomDock ? (
+            <div className="module-dimensions">
+              <div className="modular-options" role="group" aria-label="Module size">
+                {([...Object.keys(MODULE_DIMENSIONS), 'Custom'] as Module[]).map((size) => (
+                  <button key={size} type="button" aria-pressed={moduleSize === size} onClick={() => {
+                    if (size === moduleSize) return;
+                    setModuleSize(size);
+                    setDimensionError('');
+                    if (size === 'Custom') {
+                      setCustomDimensions([String(minWidth), String(minHeight)]);
+                      setAppliedDimensions(MODULE_DIMENSIONS[minimumModule]);
+                    } else {
+                      setMinimumModule(size);
+                    }
+                  }}>
+                    {size}
+                  </button>
+                ))}
+              </div>
+              {moduleSize === 'Custom' && (
+                <form className="module-custom" noValidate onSubmit={(event) => {
+                  event.preventDefault();
+                  const [w, h] = customDimensions.map(Number);
+                  if (!Number.isFinite(w) || !Number.isFinite(h) || w < minWidth || h < minHeight) {
+                    setDimensionError(`${minimumModule} requires at least ${minWidth} mm width and ${minHeight} mm height. Depth is fixed at ${fixedDepth} mm.`);
+                    return;
+                  }
+                  setDimensionError('');
+                  setAppliedDimensions([w, h, fixedDepth]);
+                }}>
+                  {['Width', 'Height'].map((label, index) => (
+                    <label key={label}>{label}
+                      <input type="number" min={index === 0 ? minWidth : minHeight} step="any" required value={customDimensions[index]}
+                        onChange={(event) => setCustomDimensions((current) => current.map((value, i) => i === index ? event.target.value : value))} />
+                    </label>
+                  ))}
+                  <span>Depth {fixedDepth} mm</span>
+                  <button type="submit">Apply</button>
+                  {dimensionError && <p className="module-dimension-error" role="alert">{dimensionError}</p>}
+                </form>
+              )}
+              <output aria-label="Panel dimensions in millimeters">{moduleSize === '2M' ? '~' : ''}{dimensions.join(' × ')} mm</output>
+            </div>
+          ) : undefined}
           collapsed={controlsCollapsed}
           onCollapsedChange={setControlsCollapsed}
           finish={finish}

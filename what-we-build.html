@@ -97,45 +97,81 @@
     </div>
   </header>
 
-  <!-- Main Content Surface matching Home Page 2 (#F8F8F8, Noise Texture Overlay, 5 Vertical Grid Lines) -->
-  <main class="section-light wwb-page-main">
-    <div class="texture-overlay" aria-hidden="true"></div>
-    <div class="background-grid-lines" aria-hidden="true">
-      <div class="grid-line"></div>
-      <div class="grid-line"></div>
-      <div class="grid-line"></div>
-      <div class="grid-line"></div>
-      <div class="grid-line"></div>
-    </div>
+  <main class="wwb-page">
+    <section class="hero-section" aria-labelledby="wwbHeroTitle">
+      <div class="hero-container">
+        <div class="hero-content-split" id="heroLayout">
+          <div class="hero-left">
+            <h1 class="hero-heading" id="wwbHeroTitle">
+              <span class="heading-line line-1">Engineering Intelligence Into</span>
+              <span class="heading-line line-2">Every <span class="highlight-red">Connection</span></span>
+            </h1>
 
-    <div class="wwb-page-container">
-      <!-- Page Introduction -->
-      <section class="wwb-intro" aria-labelledby="wwbPageTitle">
-        <h1 class="wwb-page-heading" id="wwbPageTitle">
-          Explore <span class="highlight-red">What We Build.</span>
-        </h1>
+            <p class="hero-subtext">
+              From smart buildings and energy management to railway safety, industrial IoT, and intelligent software.
+            </p>
+          </div>
 
-        <p class="wwb-page-desc" id="wwbPageDesc">
-          Discover our work across smart automation, energy systems, railway electronics, and industrial connectivity.
-        </p>
-
-        <!-- Category Quick Jump Links -->
-        <nav class="wwb-category-nav" id="wwbCategoryNav" aria-label="Categories on this page"></nav>
-      </section>
-
-      <!-- Six Category Sections (Rendered cleanly from what-we-build-data.js) -->
-      <div id="wwbCategoriesRoot" class="wwb-categories-root"></div>
-
-      <noscript>
-        <div class="wwb-noscript-notice">
-          <p>
-            Please enable JavaScript to browse the full catalog, or contact us directly at
-            <a href="mailto:support@neurolinx.in">support@neurolinx.in</a> or
-            <a href="tel:+917013486961">+91 7013486961</a>.
-          </p>
         </div>
-      </noscript>
-    </div>
+
+      </div>
+    </section>
+
+    <section class="what-we-build-heading-card wwb-page-showcase" aria-label="What We Build">
+      <button class="what-we-build-slide-control" type="button" aria-label="Swipe to see products: show power clamps" hidden>
+        <span>Swipe to see products</span>
+        <span class="what-we-build-slide-arrow" aria-hidden="true">→</span>
+      </button>
+      <div class="what-we-build-products what-we-build-smartgang" data-product-slide>
+        <iframe class="smartgang-product-view"
+          src="smartgang-8-switch-smart-control/dist/panel.html?layout=bottom"
+          title="Interactive SmartGang eight-switch panel" loading="lazy"></iframe>
+      </div>
+      <div class="what-we-build-products what-we-build-power-clamps" data-product-slide hidden>
+        <div class="product-view product-view-single-phase" data-product-view aria-label="Single-phase power clamp"></div>
+        <div class="product-view product-view-three-phase" data-product-view aria-label="Three-phase power clamp"></div>
+      </div>
+    </section>
+
+    <section class="section-light wwb-page-main" aria-labelledby="wwbPageTitle">
+      <div class="texture-overlay" aria-hidden="true"></div>
+      <div class="background-grid-lines" aria-hidden="true">
+        <div class="grid-line"></div>
+        <div class="grid-line"></div>
+        <div class="grid-line"></div>
+        <div class="grid-line"></div>
+        <div class="grid-line"></div>
+      </div>
+
+      <div class="wwb-page-container">
+        <!-- Page Introduction -->
+        <section class="wwb-intro" aria-labelledby="wwbPageTitle">
+          <h2 class="wwb-page-heading" id="wwbPageTitle">
+            Explore <span class="highlight-red">What We Build.</span>
+          </h2>
+
+          <p class="wwb-page-desc" id="wwbPageDesc">
+            Discover our work across smart automation, energy systems, railway electronics, and industrial connectivity.
+          </p>
+
+          <!-- Category Quick Jump Links -->
+          <nav class="wwb-category-nav" id="wwbCategoryNav" aria-label="Categories on this page"></nav>
+        </section>
+
+        <!-- Six Category Sections (Rendered cleanly from what-we-build-data.js) -->
+        <div id="wwbCategoriesRoot" class="wwb-categories-root"></div>
+
+        <noscript>
+          <div class="wwb-noscript-notice">
+            <p>
+              Please enable JavaScript to browse the full catalog, or contact us directly at
+              <a href="mailto:support@neurolinx.in">support@neurolinx.in</a> or
+              <a href="tel:+917013486961">+91 7013486961</a>.
+            </p>
+          </div>
+        </noscript>
+      </div>
+    </section>
   </main>
 
   <!-- Reused Site Footer -->

@@ -35,6 +35,7 @@ interface Switch3DSceneProps {
   expandedView?: boolean;
   faceplateArtwork?: HTMLImageElement;
   faceplateOverlay?: FaceplateOverlay;
+  plateScale?: readonly [number, number, number];
 }
 
 // Pre-allocated scratch objects for zero-GC animation loop
@@ -69,8 +70,11 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
   expandedView = false,
   faceplateArtwork,
   faceplateOverlay = 'none',
+  plateScale,
 }) => {
   const mountRef = useRef<HTMLDivElement>(null);
+  const plateScaleRef = useRef(plateScale);
+  plateScaleRef.current = plateScale;
   const hasArtwork = Boolean(faceplateArtwork);
 
   // Mutable refs to pass props into stable render loop
@@ -693,6 +697,8 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
 
       rootAssembly.rotation.y = currentAzimuth;
       rootAssembly.rotation.x = currentElevation;
+      const scale = plateScaleRef.current;
+      if (scale) rootAssembly.scale.set(...scale);
 
       // Smooth camera position damping
       camera.position.x = THREE.MathUtils.damp(camera.position.x, _targetPos.x, 6, dt);

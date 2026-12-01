@@ -844,9 +844,7 @@ if (productCard) {
       touchPanels.hidden = showPowerClamps;
       powerClamps.hidden = !showPowerClamps;
       if (exploreLink) {
-        exploreLink.href = showPowerClamps
-          ? 'what-we-build.html#energy-power-electronics'
-          : 'what-we-build.html#smart-home-automation';
+        exploreLink.hash = showPowerClamps ? '#energy-power-electronics' : '#smart-home-automation';
       }
       slideControl.setAttribute('aria-label', showPowerClamps
         ? 'Swipe to see products: show touch panels'
