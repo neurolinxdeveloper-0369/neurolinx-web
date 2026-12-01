@@ -1,4 +1,5 @@
 import { rooms, setupPhoneControls } from './experience-controls.js';
+import { setupVoice } from './experience-voice.js';
 import { mountRoomAppliances } from './experience-appliances.js';
 
 const dialog = document.querySelector('.experience-dialog');
@@ -107,10 +108,18 @@ async function mountTour() {
   const panelRooms = new Map(Object.entries(panels).map(([id, { face }]) => [face, id]));
   const phone = createPhone(THREE);
   const tablePosition = new THREE.Vector3(-3.70, 0.515, 2.40);
+  const tableRemote = createTableRemote(THREE);
+  tableRemote.position.set(-3.86, 0.515, 2.39);
+  tableRemote.rotation.y = 0.24;
+  scene.add(tableRemote);
+  const alexaSpeaker = createTableSpeaker(THREE);
+  alexaSpeaker.group.position.set(-3.62, 0.521, 2.12);
+  scene.add(alexaSpeaker.group);
   const carriedScene = new THREE.Scene();
   carriedScene.environment = scene.environment;
   const carriedCamera = new THREE.PerspectiveCamera(66, 1, 0.035, 2);
   const phoneApp = view.querySelector('.experience-phone-app');
+  const handheld = view.querySelector('.experience-held-remote');
   const previewCamera = new THREE.PerspectiveCamera(66, 1, 0.035, 80);
   const previews = new Map();
   let carryingPhone = false;
@@ -161,7 +170,7 @@ async function mountTour() {
       draw();
     }
     return previews.get(id);
-  });
+  }, handheld, () => tourTools.querySelector('[data-alexa]').click());
 
   function draw() {
     if (!dialog.open || !view.clientWidth || !view.clientHeight) return;
@@ -238,6 +247,8 @@ async function mountTour() {
       return;
     }
     if (!carryingPhone && phoneRay.intersectObject(phone, true).length) pickPhone();
+    else if (handheld.hidden && phoneRay.intersectObject(tableRemote, true).length) pickRemote();
+    else if (phoneRay.intersectObject(alexaSpeaker.group, true).length) alexaButton.click();
   });
   canvas.addEventListener('lostpointercapture', () => { drag = undefined; });
 
@@ -328,8 +339,16 @@ async function mountTour() {
 
   const roomSelector = view.querySelector('.experience-room-selector');
   const roomSelect = roomSelector.querySelector('select');
+  const alexaButton = tourTools.querySelector('[data-alexa]');
+  const stopAlexa = setupVoice(alexaButton, tourTools.querySelector('[data-alexa-status]'),
+    () => roomSelect.value, phoneControls.toggle, (listening) => {
+      alexaSpeaker.setListening(listening);
+      draw();
+    });
+  dialog.addEventListener('close', () => stopAlexa());
   const livingActions = view.querySelector('.experience-living-actions');
   const pickButton = livingActions.querySelector('[data-pick-phone]');
+  const pickRemoteButton = livingActions.querySelector('[data-pick-remote]');
   const putButton = view.querySelector('[data-put-phone]');
   function placePhoneOnTable() {
     scene.add(phone);
@@ -357,11 +376,31 @@ async function mountTour() {
     draw();
   }
   pickButton.addEventListener('click', pickPhone);
+  function pickRemote() {
+    phoneControls.showRemote(roomSelect.value);
+    handheld.hidden = false;
+    tableRemote.visible = false;
+    pickRemoteButton.hidden = true;
+    handheld.querySelector('[data-put-remote]').focus();
+    draw();
+  }
+  function putRemoteDown() {
+    handheld.hidden = true;
+    tableRemote.visible = true;
+    pickRemoteButton.hidden = false;
+    draw();
+  }
+  pickRemoteButton.addEventListener('click', pickRemote);
+  handheld.querySelector('[data-put-remote]').addEventListener('click', () => {
+    putRemoteDown();
+    pickRemoteButton.focus();
+  });
   putButton.addEventListener('click', () => {
     putPhoneDown();
     canvas.focus();
   });
   dialog.addEventListener('close', putPhoneDown);
+  dialog.addEventListener('close', putRemoteDown);
   function enterRoom(name) {
     const room = roomViews[name];
     if (!room) return;
@@ -371,6 +410,7 @@ async function mountTour() {
     camera.position.set(room.x, start.y, room.z);
     targetPosition.copy(camera.position);
     roomSelect.value = name;
+    if (!handheld.hidden) phoneControls.showRemote(name);
     draw();
   }
   roomSelect.addEventListener('change', () => enterRoom(roomSelect.value));
@@ -399,7 +439,8 @@ async function mountTour() {
     const panelPosition = panels[roomSelect.value].group.position;
     place(panelButton, hotspot.copy(panelPosition).setY(panelPosition.y - panels[roomSelect.value].height / 2));
     if (!carryingPhone) place(pickButton, tablePosition);
-    pickButton.hidden = carryingPhone || roomSelect.value !== 'living';
+    if (handheld.hidden) place(pickRemoteButton, tableRemote.position);
+    pickButton.hidden = carryingPhone;
   }
   panelButton.hidden = false;
   panelButton.addEventListener('click', () => {
@@ -485,6 +526,61 @@ function mountLivingDevices(THREE, scene, wall) {
       if (spinning) fan.rotation.y += dt * 9;
     },
   };
+}
+
+function createTableSpeaker(THREE) {
+  const group = new THREE.Group();
+  group.name = 'Tabletop Alexa speaker';
+  const shell = new THREE.Mesh(
+    new THREE.LatheGeometry([
+      [0, 0], [0.061, 0], [0.068, 0.004], [0.071, 0.013],
+      [0.071, 0.032], [0.067, 0.041], [0.061, 0.045], [0, 0.045],
+    ].map(([x, y]) => new THREE.Vector2(x, y)), 48),
+    new THREE.MeshStandardMaterial({ color: '#25272a', roughness: 0.86 }),
+  );
+  const ringMaterial = new THREE.MeshBasicMaterial({ color: '#37434a' });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.0018, 8, 64), ringMaterial);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.043;
+  const buttonMaterial = new THREE.MeshStandardMaterial({ color: '#73787d', roughness: 0.68 });
+  for (const x of [-0.022, 0, 0.022]) {
+    const key = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.001, 12), buttonMaterial);
+    key.position.set(x, 0.0454, 0);
+    group.add(key);
+  }
+  group.add(shell, ring);
+  return {
+    group,
+    setListening(listening) { ringMaterial.color.set(listening ? '#35d7ff' : '#37434a'); },
+  };
+}
+
+function createTableRemote(THREE) {
+  const remote = new THREE.Group();
+  const face = new THREE.Shape();
+  face.moveTo(-0.023, -0.084);
+  face.lineTo(0.023, -0.084);
+  face.lineTo(0.023, 0.084);
+  face.lineTo(-0.023, 0.084);
+  face.closePath();
+  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(face, {
+    depth: 0.007, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 3,
+  }), new THREE.MeshStandardMaterial({ color: '#212225', roughness: 0.54 }));
+  body.rotation.x = -Math.PI / 2;
+  remote.add(body);
+  const key = (x, z, color, radius = 0.004) => {
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 0.003, 14),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.45 }));
+    mesh.position.set(x, 0.008, z);
+    remote.add(mesh);
+  };
+  key(-0.013, -0.066, '#d3382e', 0.005);
+  ['#cc443c', '#52925b', '#d0a738', '#3865bd'].forEach((color, index) => key(-0.015 + index * 0.01, -0.045, color));
+  key(0, -0.016, '#121316', 0.013);
+  for (let index = 0; index < 8; index++) {
+    key(-0.013 + index % 3 * 0.013, 0.019 + Math.floor(index / 3) * 0.016, '#111213');
+  }
+  return remote;
 }
 
 function createPhone(THREE) {

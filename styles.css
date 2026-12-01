@@ -480,6 +480,9 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
   transform: translate(-50%, 7px);
   white-space: nowrap;
 }
+.experience-living-actions [data-pick-remote].is-near-object {
+  transform: translate(calc(-100% - 10px), -50%);
+}
 .experience-put-phone {
   position: absolute;
   z-index: 2;
@@ -629,6 +632,46 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
   font-size: 0.84em;
 }
 .experience-app-tools button[aria-pressed="true"] { background: #007aa2; color: white; }
+.experience-app-remote { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.experience-app-remote[hidden] { display: none; }
+.experience-app-remote button { min-height: 2.4em; }
+.experience-held-remote {
+  position: absolute;
+  z-index: 3;
+  inset: auto auto 4rem 1rem;
+  width: min(15rem, 32%);
+  max-height: 75%;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 0.8rem;
+  border: 1px solid #45474a;
+  border-radius: 1.45rem;
+  background: linear-gradient(145deg, #343539, #18191b 70%);
+  box-shadow: inset 0 0 0 3px #191a1c, 0 12px 30px #0008;
+  color: white;
+  font: 500 0.82rem/1.3 system-ui, sans-serif;
+}
+.experience-held-remote[hidden] { display: none; }
+.experience-held-remote header { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.45rem; margin-bottom: 0.65rem; }
+.experience-held-remote header strong { text-align: center; font-size: 0.9em; }
+.experience-held-remote button { font: inherit; color: #fff; cursor: pointer; }
+.experience-held-remote header button { border: 1px solid #505157; border-radius: 50%; width: 2em; height: 2em; padding: 0; background: #101113; }
+.experience-held-remote header [data-remote-power] { background: #b62e26; }
+.experience-held-remote .experience-app-remote button {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  border: 1px solid #525359;
+  border-radius: 0.55em;
+  background: #111214;
+  text-align: left;
+}
+.experience-held-remote .experience-app-remote button:nth-child(1) { border-top: 3px solid #df6254; }
+.experience-held-remote .experience-app-remote button:nth-child(2) { border-top: 3px solid #5da46d; }
+.experience-held-remote .experience-app-remote button:nth-child(3) { border-top: 3px solid #edc44b; }
+.experience-held-remote .experience-app-remote button:nth-child(4) { border-top: 3px solid #6b94ed; }
+.experience-held-remote .experience-app-remote button[aria-pressed="true"] { background: #095b7c; }
+.experience-held-remote .experience-app-remote button span { color: #d3dce6; font-weight: 700; }
 
 .experience-room-selector {
   position: absolute;
@@ -706,6 +749,12 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
 }
 
 .experience-tour-directions a { color: inherit; padding-inline: 0.3rem; }
+.experience-tour-tools [data-alexa] { white-space: nowrap; }
+.experience-tour-tools [data-alexa][aria-pressed="true"] {
+  border-color: #6dd7ff;
+  background: #153446;
+}
+.experience-tour-tools [data-alexa-status] { max-width: 16rem; }
 
 /* ==========================================================================
    Hero Section: Total Black

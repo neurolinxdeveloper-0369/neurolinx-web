@@ -13,12 +13,29 @@ export const rooms = {
   ] },
 };
 
-export function setupPhoneControls(app, onChange, roomArtwork) {
+export function setupPhoneControls(app, onChange, roomArtwork, handheld, toggleVoice) {
   const active = Object.fromEntries(Object.keys(rooms).map((id) => [id, new Set()]));
   let room = '';
   let deviceOpen = false;
   let remoteOpen = false;
-  let notice = '';
+  let remoteRoom;
+  const handheldButtons = handheld.querySelector('[data-remote-switches]');
+  const remoteKeys = (id, numbered = false) => rooms[id].devices.map(([name, icon], index) => `
+    <button type="button" data-toggle="${index}" aria-pressed="false"><span aria-hidden="true">${numbered ? index + 1 : icon} </span>${name}</button>`).join('');
+  handheldButtons.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-toggle]');
+    if (button) set(remoteRoom, Number(button.dataset.toggle));
+  });
+  handheld.querySelector('[data-remote-power]').addEventListener('click', () => {
+    for (const index of active[remoteRoom]) set(remoteRoom, index, false);
+  });
+
+  function showRemote(id) {
+    remoteRoom = id;
+    handheld.querySelector('[data-remote-title]').textContent = `${rooms[id].name} · IR remote`;
+    handheldButtons.innerHTML = remoteKeys(id, true);
+    update();
+  }
 
   function set(id, index, enabled = !active[id].has(index)) {
     if (enabled) active[id].add(index);
@@ -31,7 +48,6 @@ export function setupPhoneControls(app, onChange, roomArtwork) {
     room = id;
     deviceOpen = showDevice;
     remoteOpen = false;
-    notice = '';
     render();
   }
 
@@ -48,9 +64,13 @@ export function setupPhoneControls(app, onChange, roomArtwork) {
           <div class="experience-app-switches">${current.devices.map(([name, icon], index) => `
             <button type="button" data-toggle="${index}" aria-pressed="false"><span aria-hidden="true">${icon}</span>${name}</button>`).join('')}</div>
           <footer><small data-count></small><button type="button" data-all-off>All off</button></footer>
-          ${room === 'living' ? `<div class="experience-app-tools"><button type="button" data-voice>Voice control</button><button type="button" data-remote aria-expanded="${remoteOpen}">IR remote</button></div>
-            ${remoteOpen ? '<div class="experience-app-tools" aria-label="Virtual IR remote"><button type="button" data-toggle="1" aria-pressed="false">TV</button><button type="button" data-toggle="2" aria-pressed="false">Fan</button><button type="button" data-toggle="3" aria-pressed="false">AC</button></div>' : ''}
-            <small role="status" data-voice-status></small>` : ''}
+          <div class="experience-app-tools">
+            ${room === 'living' ? '<button type="button" data-voice>Voice control</button>' : ''}
+            <button type="button" data-remote aria-controls="experience-ir-remote" aria-expanded="${remoteOpen}">IR remote</button>
+          </div>
+          <div class="experience-app-tools experience-app-remote" id="experience-ir-remote" role="group" aria-label="${current.name} virtual IR remote" ${remoteOpen ? '' : 'hidden'}>
+            ${remoteKeys(room)}
+          </div>
         ` : `
           <header><strong>Smart Home</strong><small class="experience-app-online">● Demo</small></header>
           <nav aria-label="Smart Home rooms">${[['', 'All devices'], ...Object.entries(rooms).map(([id, data]) => [id, data.name])].map(([id, name]) => `
@@ -71,46 +91,18 @@ export function setupPhoneControls(app, onChange, roomArtwork) {
   }
 
   function update() {
+    if (remoteRoom) updateKeys(handheldButtons, remoteRoom);
     if (!deviceOpen) return;
-    for (const button of app.querySelectorAll('[data-toggle]')) {
-      button.setAttribute('aria-pressed', String(active[room].has(Number(button.dataset.toggle))));
-      if (rooms[room].devices[Number(button.dataset.toggle)][0] === 'Curtain') {
-        button.lastChild.textContent = active[room].has(Number(button.dataset.toggle)) ? 'Curtain open' : 'Curtain closed';
-      }
-    }
+    updateKeys(app, room);
     app.querySelector('[data-count]').textContent = `${active[room].size} / ${rooms[room].devices.length} on`;
-    const status = app.querySelector('[data-voice-status]');
-    if (status) status.textContent = notice;
   }
 
-  function voice() {
-    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!Recognition) {
-      notice = 'Voice control is unavailable in this browser.';
-      update();
-      return;
-    }
-    const recognition = new Recognition();
-    recognition.lang = 'en-US';
-    recognition.onresult = ({ results }) => {
-      const command = results[0][0].transcript.toLowerCase();
-      const index = /\b(tv|television)\b/.test(command) ? 1 : /\bfan\b/.test(command) ? 2 : /\b(ac|a c|air condition(?:er|ing))\b/.test(command) ? 3 : -1;
-      const power = command.match(/\b(on|off)\b/);
-      notice = index < 0 || !power ? 'Try saying “turn on the fan”.' : `${rooms.living.devices[index][0]} turned ${power[1]}.`;
-      if (index >= 0 && power) set('living', index, power[1] === 'on');
-      update();
-    };
-    recognition.onerror = () => {
-      notice = 'Voice input is unavailable. Use the phone controls or IR remote.';
-      update();
-    };
-    notice = 'Listening. Try “turn on the TV”.';
-    update();
-    try {
-      recognition.start();
-    } catch {
-      notice = 'Voice input could not start.';
-      update();
+  function updateKeys(container, id) {
+    for (const button of container.querySelectorAll('[data-toggle]')) {
+      const index = Number(button.dataset.toggle);
+      const enabled = active[id].has(index);
+      button.setAttribute('aria-pressed', String(enabled));
+      if (rooms[id].devices[index][0] === 'Curtain') button.lastChild.textContent = enabled ? 'Curtain open' : 'Curtain closed';
     }
   }
 
@@ -121,13 +113,13 @@ export function setupPhoneControls(app, onChange, roomArtwork) {
     else if ('device' in button.dataset) open(button.dataset.device, true);
     else if ('toggle' in button.dataset) set(room, Number(button.dataset.toggle));
     else if ('allOff' in button.dataset) for (const index of active[room]) set(room, index, false);
-    else if ('voice' in button.dataset) voice();
+    else if ('voice' in button.dataset) toggleVoice();
     else if ('remote' in button.dataset) {
       remoteOpen = !remoteOpen;
-      render();
-      app.querySelector('[data-remote]').focus();
+      button.setAttribute('aria-expanded', String(remoteOpen));
+      app.querySelector('#experience-ir-remote').hidden = !remoteOpen;
     }
   });
   open();
-  return { open, toggle: set };
+  return { open, showRemote, toggle: set };
 }
