@@ -1301,8 +1301,8 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
   --showcase-gutter: clamp(0.75rem, 1.5vw, var(--home-card-gutter));
   --showcase-nav-clearance: 6rem;
   grid-template-rows: auto minmax(0, 1fr);
-  height: calc(100vh - var(--showcase-nav-clearance) - 2 * var(--showcase-gutter));
-  height: calc(100svh - var(--showcase-nav-clearance) - 2 * var(--showcase-gutter));
+  height: calc(90vh - var(--showcase-nav-clearance) - 2 * var(--showcase-gutter));
+  height: calc(90svh - var(--showcase-nav-clearance) - 2 * var(--showcase-gutter));
   min-height: 0;
   margin: var(--showcase-gutter);
   scroll-margin-top: calc(var(--showcase-nav-clearance) + var(--showcase-gutter));
@@ -2809,19 +2809,21 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
 }
 
 .site-footer.home-footer {
-  padding: 0;
+  isolation: isolate;
+  padding: 0 0 1.75rem;
   background: #111416;
   text-align: center;
 }
 
 .home-footer-brand,
 .home-footer-directory {
+  position: relative;
+  z-index: 1;
   padding-inline: var(--home-card-gutter);
 }
 
 .home-footer-brand {
   padding-block: clamp(1.75rem, 4vw, 3.75rem) 1.75rem;
-  border-bottom: 1px solid #ffffff30;
 }
 
 .home-footer-brand .footer-brand-logo {
@@ -2842,8 +2844,9 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
   margin: 1rem 0 0;
   padding: 0;
   list-style: none;
-  color: #c3c7ca;
-  font-size: 0.76rem;
+  color: #f4f5f6;
+  font-size: 0.9rem;
+  font-weight: 500;
 }
 
 .home-footer-capabilities li::before {
@@ -2908,13 +2911,16 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
 }
 
 .home-footer-wordmark {
-  margin-top: 0.12em;
-  color: rgb(41 45 48 / 70%);
+  position: absolute;
+  inset: 58% 0 auto;
+  transform: translateY(-50%);
+  color: rgb(41 45 48 / 30%);
   font-size: 14.25vw;
   font-weight: 800;
   line-height: 0.78;
   letter-spacing: -0.02em;
   white-space: nowrap;
+  pointer-events: none;
   user-select: none;
 }
 
