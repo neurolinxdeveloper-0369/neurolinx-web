@@ -39,7 +39,7 @@
 
       <!-- Top Far Right: "Experience View" Button with Red Background & Concentric Dark Arrow Box -->
       <div class="nav-right">
-        <a href="#experience" class="btn-dark-pill nav-cta-btn">
+        <a href="#experience" class="btn-dark-pill nav-cta-btn" aria-haspopup="dialog">
           <span class="btn-text-roll">
             <span class="roll-text primary">Experience View</span>
             <span class="roll-text secondary" aria-hidden="true">Experience View</span>
@@ -468,6 +468,48 @@
     <div class="home-footer-wordmark" aria-hidden="true">Neurolinx</div>
   </footer>
 
+  <dialog class="experience-dialog" id="experience" aria-labelledby="experience-title">
+    <header class="experience-header">
+      <h2 id="experience-title">Modern Apartment</h2>
+      <form method="dialog"><button type="submit" autofocus aria-label="Close Experience View">×</button></form>
+    </header>
+    <div class="experience-room-view" role="group" aria-label="3D view">
+      <p class="experience-load-status" role="status">Loading apartment model…</p>
+      <div class="experience-living-actions" role="group" aria-label="Room actions" hidden>
+        <button type="button" data-panel-view hidden>Control here <span aria-hidden="true">↗</span></button>
+        <button type="button" data-pick-phone>Pick up phone</button>
+      </div>
+      <button type="button" class="experience-put-phone" data-put-phone hidden>Put down phone</button>
+      <section class="experience-phone-app" aria-label="Smart Home phone" hidden></section>
+      <div class="experience-room-selector" role="group" aria-label="Room camera views" hidden>
+        <button type="button" data-room-step="-1" aria-label="Previous room">‹</button>
+        <select aria-label="Choose a room">
+          <option value="living">Living Area</option>
+          <option value="kitchen">Kitchen</option>
+          <option value="work">Work Area</option>
+          <option value="bedroom">Bedroom</option>
+        </select>
+        <button type="button" data-room-step="1" aria-label="Next room">›</button>
+      </div>
+    </div>
+    <div class="experience-tour-tools" hidden>
+      <span id="experience-tour-hint">WASD or arrow keys to walk · Scroll to move forward or back · Drag to look · Esc to exit</span>
+      <div class="experience-tour-directions" role="group" aria-label="Walk around the room">
+        <button type="button" data-walk="left" aria-label="Walk left">←</button>
+        <button type="button" data-walk="forward" aria-label="Walk forward">↑</button>
+        <button type="button" data-walk="back" aria-label="Walk backward">↓</button>
+        <button type="button" data-walk="right" aria-label="Walk right">→</button>
+      </div>
+      <div class="experience-tour-directions">
+        <a href="https://sketchfab.com/3d-models/modern-apartment-1fbb649cd6624f2bb7b7d6e30c6533a5" target="_blank" rel="noopener noreferrer">Model by Visthétique</a>
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+        <button type="button" data-reset-view>Reset view</button>
+      </div>
+    </div>
+  </dialog>
+
   <script src="script.js"></script>
+  <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+  <script type="module" src="experience-room.js"></script>
 </body>
 </html>
