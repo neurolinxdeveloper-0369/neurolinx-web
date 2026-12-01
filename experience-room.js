@@ -31,18 +31,20 @@ supported.addEventListener('change', () => {
 dialog.addEventListener('cancel', () => requestAnimationFrame(() => window.scrollTo(0, 0)));
 
 async function mountTour() {
-  const [THREE, { GLTFLoader }, { RoomEnvironment }] = await Promise.all([
+  const [THREE, { GLTFLoader }, { RoomEnvironment }, { MeshoptDecoder }] = await Promise.all([
     import('three'),
     import('./node_modules/three/examples/jsm/loaders/GLTFLoader.js'),
     import('./node_modules/three/examples/jsm/environments/RoomEnvironment.js'),
+    import('./node_modules/three/examples/jsm/libs/meshopt_decoder.module.js'),
   ]);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.13;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
-  const model = await new GLTFLoader().loadAsync('modern_apartment.glb', (event) => {
-    if (event.total) status.textContent = `Loading apartment model… ${Math.round(event.loaded / event.total * 100)}%`;
+  const model = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('apartment-optimized.glb', (event) => {
+    if (event.total && event.loaded >= event.total) status.textContent = 'Preparing the apartment…';
+    else if (event.total) status.textContent = `Loading apartment model… ${Math.floor(event.loaded / event.total * 100)}%`;
   });
   const scene = model.scene;
   scene.background = new THREE.Color('#282527');

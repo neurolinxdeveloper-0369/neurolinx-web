@@ -1,1 +1,2 @@
 modern_apartment.glb filter=lfs diff=lfs merge=lfs -text
+apartment-optimized.glb filter=lfs diff=lfs merge=lfs -text

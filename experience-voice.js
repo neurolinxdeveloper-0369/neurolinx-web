@@ -46,7 +46,7 @@ export function setupVoice(button, status, currentRoom, toggleDevice, onListenin
     onListeningChange(false);
   }
 
-  button.addEventListener('click', () => {
+  button.addEventListener('click', async () => {
     if (session) {
       stop();
       return;
@@ -83,9 +83,13 @@ export function setupVoice(button, status, currentRoom, toggleDevice, onListenin
     };
     recognition.onerror = ({ error }) => {
       if (session !== recognition || ['aborted', 'no-speech'].includes(error)) return;
-      stop(error === 'not-allowed' || error === 'service-not-allowed'
-        ? 'Allow microphone access in your browser to use Alexa.'
-        : 'Voice recognition is unavailable right now.');
+      const messages = {
+        'not-allowed': 'Allow microphone access for this site in your browser.',
+        'service-not-allowed': 'This browser blocked its speech service. Try opening the site directly in Chrome.',
+        'audio-capture': 'No microphone input was available. Check your headset in Windows Sound settings.',
+        network: 'The browser could not reach its speech service. Check your connection and try again.',
+      };
+      stop(messages[error] ?? 'Voice recognition is unavailable right now.');
     };
     recognition.onresult = ({ results }) => {
       if (session !== recognition || speaking) return;
@@ -104,6 +108,21 @@ export function setupVoice(button, status, currentRoom, toggleDevice, onListenin
       window.speechSynthesis.speak(utterance);
     };
     status.textContent = 'Waiting for microphone access…';
+    button.textContent = 'Cancel microphone request';
+    if (!navigator.mediaDevices?.getUserMedia) {
+      stop('Open the site over HTTPS or localhost in a browser with microphone support.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      for (const track of stream.getTracks()) track.stop();
+    } catch (error) {
+      if (session !== recognition) return;
+      stop(error.name === 'NotAllowedError'
+        ? 'Microphone access is blocked. Open Site settings, allow Microphone, and try again.'
+        : 'Could not open the microphone. Check your audio input in Windows Sound settings.');
+      return;
+    }
     listen();
   });
   return stop;
