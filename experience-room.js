@@ -6,28 +6,34 @@ const dialog = document.querySelector('.experience-dialog');
 const view = dialog.querySelector('.experience-room-view');
 const tourTools = dialog.querySelector('.experience-tour-tools');
 const status = dialog.querySelector('.experience-load-status');
-const supported = window.matchMedia('(min-width: 768px)');
+const mobilePortrait = window.matchMedia('(max-width: 767px) and (orientation: portrait)');
+const rotateHint = dialog.querySelector('.experience-rotate-hint');
 let loading;
 
 for (const link of document.querySelectorAll('a[href="#experience"]')) {
   link.addEventListener('click', (event) => {
     event.preventDefault();
-    if (!supported.matches || dialog.open) return;
+    if (dialog.open) return;
     dialog.showModal();
-    if (!loading) {
-      status.textContent = 'Loading apartment model…';
-      loading = mountTour().catch((error) => {
-        console.error(error);
-        status.textContent = 'The apartment could not load. Close and reopen Experience View to retry.';
-        loading = undefined;
-      });
-    }
+    updateOrientation();
   });
 }
 
-supported.addEventListener('change', () => {
-  if (!supported.matches && dialog.open) dialog.close();
-});
+function updateOrientation() {
+  const waiting = mobilePortrait.matches;
+  rotateHint.hidden = !waiting;
+  view.inert = waiting;
+  tourTools.inert = waiting;
+  if (!dialog.open || waiting || loading) return;
+  status.textContent = 'Loading apartment model…';
+  loading = mountTour().catch((error) => {
+    console.error(error);
+    status.textContent = 'The apartment could not load. Close and reopen Experience View to retry.';
+    loading = undefined;
+  });
+}
+
+mobilePortrait.addEventListener('change', updateOrientation);
 dialog.addEventListener('cancel', () => requestAnimationFrame(() => window.scrollTo(0, 0)));
 
 async function mountTour() {

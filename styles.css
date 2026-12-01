@@ -394,10 +394,6 @@ body.theme-black {
   width: 100%;
 }
 
-.mobile-cta-wrap:has(a[href="#experience"]) {
-  display: none;
-}
-
 .experience-dialog {
   width: min(1120px, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
@@ -755,6 +751,20 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
   background: #153446;
 }
 .experience-tour-tools [data-alexa-status] { max-width: 16rem; }
+.experience-rotate-hint {
+  place-self: center;
+  max-width: 18rem;
+  margin: 1.25rem;
+  text-align: center;
+}
+.experience-dialog:has(.experience-rotate-hint:not([hidden])) :is(.experience-room-view, .experience-tour-tools) { display: none; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .experience-header, .experience-tour-tools { padding: 0.25rem 0.65rem; }
+  .experience-header h2 { font-size: 1rem; }
+  .experience-tour-tools { gap: 0.3rem; font-size: 0.72rem; }
+  .experience-tour-tools button { padding-inline: 0.55rem; }
+  #experience-tour-hint { display: none; }
+}
 
 /* ==========================================================================
    Hero Section: Total Black
