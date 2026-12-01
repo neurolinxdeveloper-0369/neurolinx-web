@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Lightbulb, Wind, Zap } from 'lucide-react';
 import { Switch3DScene, type FaceplateOverlay } from './components/Switch3DScene.tsx';
 import { ControlDock3D } from './components/ControlDock3D.tsx';
 import { playSwitchClickSound } from './utils/audioFeedback.ts';
+import { getPanelIconPath } from './utils/proceduralTextures.ts';
 import type { SwitchFinish } from './utils/switchLogic.ts';
 import { INITIAL_GANGS, toggleGangState } from './utils/switchLogic.ts';
 import './index.css';
@@ -20,21 +20,22 @@ type Module = keyof typeof MODULE_DIMENSIONS | 'Custom';
 type Dimensions = readonly [number, number, number];
 
 const APP_SWITCHES = [
-  { name: 'Fan 2', icon: 'fan', Icon: Wind, x: 98, y: 397 },
-  { name: 'Switch 2', icon: 'fan', Icon: Wind, x: 207, y: 397 },
-  { name: 'Switch 3', icon: 'lightbulb', Icon: Lightbulb, x: 314, y: 397 },
-  { name: 'Switch 4', icon: 'power', Icon: Zap, x: 98, y: 522 },
-  { name: 'Light 1', icon: 'lightbulb', Icon: Lightbulb, x: 207, y: 522 },
-  { name: 'Light 2', icon: 'lightbulb', Icon: Lightbulb, x: 314, y: 522 },
-  { name: 'Fan 1', icon: 'fan', Icon: Wind, x: 152, y: 646 },
-  { name: 'Light 3', icon: 'lightbulb', Icon: Lightbulb, x: 261, y: 646 },
+  { name: 'Light 1', icon: 'lightbulb' },
+  { name: 'TV', icon: 'tv' },
+  { name: 'Fan 1', icon: 'fan' },
+  { name: 'Light 2', icon: 'lightbulb' },
+  { name: 'Pendant', icon: 'lamp' },
+  { name: 'Light 3', icon: 'lightbulb' },
+  { name: 'Chandelier', icon: 'sparkles' },
+  { name: 'Fan 2', icon: 'fan' },
 ] as const;
+const MODULE_SWITCH_COUNTS = { '2M': 2, '4M': 4, '8M Horizontal': 8, '8M Square': 8, '16M': 16 } as const;
 
 function SmartGangPanel() {
   const bottomDock = new URLSearchParams(window.location.search).get('layout') === 'bottom';
-  const [gangs, setGangs] = useState(() => bottomDock ? INITIAL_GANGS.map((gang, index) => {
-    const { name, icon } = APP_SWITCHES[index];
-    return { ...gang, name, icon, isOn: false };
+  const [gangs, setGangs] = useState(() => bottomDock ? [...INITIAL_GANGS, ...INITIAL_GANGS].map((gang, index) => {
+    const { name, icon } = APP_SWITCHES[index % APP_SWITCHES.length];
+    return { ...gang, id: index + 1, name: index < APP_SWITCHES.length ? name : `${name} B`, icon, isOn: false };
   }) : INITIAL_GANGS);
   const [moduleSize, setModuleSize] = useState<Module>('8M Horizontal');
   const [minimumModule, setMinimumModule] = useState<Exclude<Module, 'Custom'>>('8M Horizontal');
@@ -43,14 +44,16 @@ function SmartGangPanel() {
   const [dimensionError, setDimensionError] = useState('');
   const [minWidth, minHeight, fixedDepth] = MODULE_DIMENSIONS[minimumModule];
   const dimensions = moduleSize === 'Custom' ? appliedDimensions : MODULE_DIMENSIONS[moduleSize];
-  const [width, height, depth] = dimensions;
-  const fit = Math.min(1, 260 / width, 160 / height, 100 / depth);
-  const activeCount = gangs.filter((gang) => gang.isOn).length;
+  const switchCount = bottomDock ? MODULE_SWITCH_COUNTS[minimumModule] : INITIAL_GANGS.length;
+  const visibleGangs = gangs.slice(0, switchCount);
+  const [width, height] = dimensions;
+  const activeCount = visibleGangs.filter((gang) => gang.isOn).length;
   const [finish, setFinish] = useState<SwitchFinish>('obsidian');
   const [explodedFactor, setExplodedFactor] = useState(0);
   const [cameraPreset, setCameraPreset] = useState<'front' | 'isometric' | 'side' | 'macro'>('isometric');
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [resetVersion, setResetVersion] = useState(0);
+  const [zoomPercent, setZoomPercent] = useState(100);
   const [controlsCollapsed, setControlsCollapsed] = useState(() => bottomDock || window.innerWidth < 460);
   const [artwork, setArtwork] = useState<{ image: HTMLImageElement; name: string } | null>(null);
   const [artworkError, setArtworkError] = useState('');
@@ -86,9 +89,10 @@ function SmartGangPanel() {
       bottomDock ? 'modular-showcase' : controlsCollapsed ? '' : 'min-[700px]:grid min-[700px]:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] min-[700px]:grid-rows-[minmax(0,1fr)] min-[700px]:gap-4'
     }`}>
       <div className={bottomDock ? 'modular-preview min-h-0 flex-1' : 'min-h-0 min-w-0 flex-1'}>
-        <div className="h-full min-h-0 min-w-0">
+        <div className="relative h-full min-h-0 min-w-0">
           <Switch3DScene
-            gangs={gangs}
+            key={switchCount}
+            gangs={visibleGangs}
             onToggleGang={toggleGang}
             finish={finish}
             explodedFactor={explodedFactor}
@@ -100,27 +104,45 @@ function SmartGangPanel() {
             faceplateArtwork={canUseArtwork ? artwork?.image : undefined}
             faceplateOverlay={faceplateOverlay}
             resetVersion={resetVersion}
-            plateScale={bottomDock ? [width / 235 * fit, height / (235 * 2.36 / 4.56) * fit, depth / 25 * fit] : undefined}
+            zoom={zoomPercent / 100}
+            assemblyScale={bottomDock ? [minWidth / 235, minHeight / (235 * 2.36 / 4.56), fixedDepth / 25] : undefined}
+            faceplateScale={bottomDock ? [width / minWidth, height / minHeight] : undefined}
           />
+          {bottomDock && (
+            <div className="touch-panel-zoom" role="group" aria-label="Touch panel zoom">
+              <button type="button" aria-label="Zoom out" disabled={zoomPercent === 60}
+                onClick={() => setZoomPercent((value) => value - 20)}>−</button>
+              <output aria-label="Zoom level">{zoomPercent}%</output>
+              <button type="button" aria-label="Zoom in" disabled={zoomPercent === 180}
+                onClick={() => setZoomPercent((value) => value + 20)}>+</button>
+            </div>
+          )}
         </div>
         {bottomDock && (
           <div className="modular-app-preview">
-            <div className="modular-app-screen">
-              <img src={appPreview} alt="TP8 capacitive touch panel in the mobile app" width="417" height="872" />
-              <span className="app-preview-location app-preview-location-nav" aria-hidden="true">Living Area</span>
-              <span className="app-preview-location app-preview-location-title">Living Area</span>
-              {APP_SWITCHES.map(({ name, Icon, x, y }, index) => (
-                <button key={name} className="app-preview-switch" type="button" aria-label={name}
-                  aria-pressed={gangs[index].isOn} onClick={() => toggleGang(gangs[index].id)}
-                  style={{ left: `${x / 417 * 100}%`, top: `${y / 872 * 100}%` }}>
-                  <Icon aria-hidden="true" />
+            <div className="modular-android-phone">
+              <div className="modular-app-screen">
+                <img src={appPreview} alt="" width="417" height="872" />
+                <span className="app-preview-location app-preview-location-nav" aria-hidden="true">Living Area</span>
+                <span className="app-preview-location app-preview-location-title">Living Area</span>
+                <span className="app-preview-module-label">TP{switchCount}</span>
+                <div className="app-preview-switches" data-count={switchCount} role="group" aria-label={`${switchCount}-switch touch panel in the mobile app`}>
+                  {visibleGangs.map(({ id, name, isOn }) => (
+                    <button key={id} className="app-preview-switch" type="button"
+                      aria-pressed={isOn} onClick={() => toggleGang(id)}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d={getPanelIconPath(id)} fill="currentColor" fillRule="evenodd" />
+                      </svg>
+                      <span className="app-preview-switch-label">{name}</span>
+                    </button>
+                  ))}
+                </div>
+                <button className="app-preview-all-off" type="button"
+                  onClick={() => setGangs((current) => current.map((gang) => gang.isOn ? toggleGangState([gang], gang.id)[0] : gang))}>
+                  All off
                 </button>
-              ))}
-              <button className="app-preview-all-off" type="button"
-                onClick={() => setGangs((current) => current.map((gang) => gang.isOn ? toggleGangState([gang], gang.id)[0] : gang))}>
-                All off
-              </button>
-              <span className="app-preview-count" aria-live="polite">{activeCount} / 8 ON</span>
+                <span className="app-preview-count" aria-live="polite">{activeCount} / {switchCount} ON</span>
+              </div>
             </div>
           </div>
         )}
@@ -187,6 +209,7 @@ function SmartGangPanel() {
           soundEnabled={soundEnabled}
           onToggleSound={() => setSoundEnabled((enabled) => !enabled)}
           onResetView={() => {
+            setZoomPercent(100);
             setExplodedFactor(0);
             setCameraPreset('isometric');
             setResetVersion((version) => version + 1);

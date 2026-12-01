@@ -151,7 +151,7 @@
 
 .modular-showcase {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, clamp(29%, 16rem, 40%));
+  grid-template-columns: minmax(0, 1fr) min(40%, calc(100vh * 417 / 872 + 0.75rem));
   grid-template-rows: minmax(0, 1fr) fit-content(48%);
   grid-template-areas: "model app" "dock app";
 }
@@ -165,6 +165,40 @@
   padding-inline-start: clamp(0.5rem, calc((100vw - 35rem) * 0.19), 13rem);
 }
 
+.touch-panel-zoom {
+  position: absolute;
+  inset: 0.25rem auto auto 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem;
+  border: 1px solid #646469;
+  border-radius: 0.5rem;
+  background: #18181b;
+  color: #fff;
+  font: 600 0.75rem/1 system-ui, sans-serif;
+}
+
+.touch-panel-zoom button {
+  width: 2.25rem;
+  aspect-ratio: 1;
+  border-radius: 0.35rem;
+  background: #f0f0f0;
+  color: #171717;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.touch-panel-zoom button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.touch-panel-zoom output {
+  min-width: 2.5rem;
+  text-align: center;
+}
+
 .modular-app-preview {
   grid-area: app;
   container-type: size;
@@ -174,11 +208,36 @@
   min-height: 0;
 }
 
+.modular-android-phone {
+  --phone-bezel: clamp(0.2rem, 1.25cqw, 0.5rem);
+  position: relative;
+  width: min(98cqw, calc((100cqh - 2 * var(--phone-bezel)) * 417 / 872 + 2 * var(--phone-bezel)));
+  padding: var(--phone-bezel);
+  border-radius: clamp(0.65rem, 8cqw, 1.9rem);
+  background: #111318;
+  box-shadow: inset 0 0 0 1px #777b83, 0 0 0 1px #383a40;
+}
+
+.modular-android-phone::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--phone-bezel) + 2%);
+  left: 50%;
+  width: 3.7%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border: 1px solid #3a3f49;
+  border-radius: 50%;
+  background: #101218;
+  pointer-events: none;
+}
+
 .modular-app-screen {
   position: relative;
-  width: min(100cqw, calc(100cqh * 417 / 872));
+  width: 100%;
   container-type: inline-size;
-  clip-path: inset(1.15% 2.64% 1.15% 3.12%);
+  clip-path: inset(1.15% 2.64% 1.15% 3.12% round clamp(0.35rem, 5cqw, 1.35rem));
 }
 
 .modular-app-screen img {
@@ -209,13 +268,30 @@
   padding-inline: 0.45cqi 1cqi;
 }
 
-.app-preview-switch {
+.app-preview-switches {
   position: absolute;
+  inset: 38% 4% 18%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: space-evenly;
+  justify-items: center;
+  gap: 1.4cqi 0.5cqi;
+  padding-inline: 3cqi;
+  background: #e7f3f7;
+}
+
+.app-preview-switches:is([data-count="2"], [data-count="4"]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-inline: 12cqi;
+}
+
+.app-preview-switch {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 22%;
+  width: min(90%, 17cqi);
   aspect-ratio: 1;
-  transform: translate(-50%, -50%);
+  margin-bottom: 3.3cqi;
   border: 0.5cqi solid #cee8f0;
   border-radius: 50%;
   background: #9ac9dc;
@@ -232,6 +308,31 @@
 .app-preview-switch svg {
   width: 45%;
   height: 45%;
+}
+
+.app-preview-switch-label {
+  position: absolute;
+  top: calc(100% + 0.4cqi);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #e7f3f7;
+  color: #101a2a;
+  font-size: 2.7cqi;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.app-preview-module-label {
+  position: absolute;
+  top: 33.4%;
+  left: 6.6%;
+  width: 10%;
+  border-radius: 0.55cqi;
+  background: #f4f9fb;
+  color: #155473;
+  font-size: 2.7cqi;
+  font-weight: 800;
+  text-align: center;
 }
 
 .app-preview-all-off,

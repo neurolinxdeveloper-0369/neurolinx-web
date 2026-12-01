@@ -188,13 +188,17 @@ const panelIcons = {
 
 const panelIconOrder = ['bulb', 'tv', 'fan', 'bulb', 'pendant', 'bulb', 'chandelier', 'fan'] as const;
 
+export function getPanelIconPath(gangId: number) {
+  return panelIcons[panelIconOrder[(gangId - 1) % panelIconOrder.length] ?? 'bulb'];
+}
+
 export function createGangFaceTexture(
   gang: GangSwitch,
   isDarkTheme: boolean,
   accentColor: string,
   maxAnisotropy: number = 4,
   iconsOnly = false,
-  whiteIcons = false
+  hasArtwork = false
 ): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -202,14 +206,20 @@ export function createGangFaceTexture(
   const ctx = canvas.getContext('2d');
 
   if (ctx && iconsOnly) {
-    const icon = panelIconOrder[gang.id - 1] ?? 'bulb';
     const scale = 7;
     ctx.translate(256 - 12 * scale, 256 - 12 * scale);
     ctx.scale(scale, scale);
     const onColor = isDarkTheme ? '#429bff' : '#0b4d2b';
-    const offColor = isDarkTheme ? '#ffffff' : '#800f1a';
-    ctx.fillStyle = whiteIcons ? '#ffffff' : (gang.isOn ? onColor : offColor);
-    ctx.fill(new Path2D(panelIcons[icon]), 'evenodd');
+    const offColor = isDarkTheme || hasArtwork ? '#ffffff' : '#800f1a';
+    const path = new Path2D(getPanelIconPath(gang.id));
+    if (hasArtwork) {
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 1.6;
+      ctx.lineJoin = 'round';
+      ctx.stroke(path);
+    }
+    ctx.fillStyle = gang.isOn ? onColor : offColor;
+    ctx.fill(path, 'evenodd');
   } else if (ctx) {
     // Transparent or subtle base
     ctx.clearRect(0, 0, 512, 512);

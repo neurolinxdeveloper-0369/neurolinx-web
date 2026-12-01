@@ -1267,6 +1267,7 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
 }
 
 .wwb-page {
+  display: flow-root;
   background: #fff;
 }
 
@@ -1287,15 +1288,22 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
 }
 
 .what-we-build-heading-card.wwb-page-showcase {
+  --showcase-gutter: clamp(0.75rem, 1.5vw, var(--home-card-gutter));
+  --showcase-nav-clearance: 6rem;
   grid-template-rows: auto minmax(0, 1fr);
-  width: 100%;
-  height: 100vh;
-  height: 100svh;
-  min-height: 24rem;
-  padding-block-start: 6rem;
+  height: calc(100vh - var(--showcase-nav-clearance) - 2 * var(--showcase-gutter));
+  height: calc(100svh - var(--showcase-nav-clearance) - 2 * var(--showcase-gutter));
+  min-height: 0;
+  margin: var(--showcase-gutter);
+  scroll-margin-top: calc(var(--showcase-nav-clearance) + var(--showcase-gutter));
+  padding-block-start: 0.75rem;
   padding-block-end: 0.5rem;
-  border-radius: 0;
-  background: #000;
+  border-radius: var(--home-card-radius);
+  background-color: #000;
+  background-image: linear-gradient(rgb(255 255 255 / 14%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 14%) 1px, transparent 1px);
+  background-position: center;
+  background-size: clamp(2.5rem, 5vw, 5rem) clamp(2.5rem, 5vw, 5rem);
 }
 
 .wwb-page-showcase .what-we-build-products {
@@ -2550,6 +2558,7 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
 
 .solution-product-card-with-laptop {
   --solution-device-width: clamp(8rem, 14vw, 16rem);
+  --solutions-pattern: url('assets/solutions-renewables-pattern.svg');
 }
 
 .solution-product-copy {
@@ -2682,7 +2691,21 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
   width: 100%;
 }
 
-.solution-product-carousel [hidden] {
+.solution-product-carousel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.solution-product-carousel > .solution-product-card {
+  grid-area: 1 / 1;
+}
+
+.solution-product-carousel > .solution-product-card[hidden] {
+  display: grid;
+  visibility: hidden;
+}
+
+.solution-product-carousel > .solution-product-dots[hidden] {
   display: none;
 }
 
@@ -2706,7 +2729,7 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
   cursor: pointer;
 }
 
-.solution-product-dots button::before {
+.solution-product-dots button[aria-controls]::before {
   content: '';
   width: 9px;
   height: 9px;
@@ -2720,6 +2743,12 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
 
 .solution-product-dots button[aria-current="true"]::before {
   background: currentColor;
+}
+
+.solution-product-dots .solution-autoplay {
+  width: auto;
+  padding-inline: 0.5rem;
+  font: 600 0.75rem var(--font-sans);
 }
 
 @media (max-width: 600px) {

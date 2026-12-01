@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="280" viewBox="0 0 450 280">
+  <g fill="none" stroke="#bcc0c7" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    <path id="solar" d="M33 46h32l7 19H26l7-19Zm-3 9h38m-25-9-3 19m15-19 3 19m-9 0v9m-10 0h20"/>
+    <path id="turbine" d="M211 54v31m-8 0h16m-8-31-4-8 4-15 4 15-4 8Zm0 0 9 1 10 11-15-4-4-8Zm0 0-5 8-15 4 11-11 9-1Z"/>
+    <path id="sun" d="M364 39v-5m0 32v-5m11-11h5m-32 0h5m19-8 4-4m-24 24 4-4m16 0 4 4m-24-24 4 4m17 8a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+    <use href="#turbine" x="-78" y="88"/>
+    <use href="#solar" x="239" y="89"/>
+    <use href="#sun" x="-313" y="169"/>
+    <use href="#solar" x="144" y="162"/>
+    <use href="#turbine" x="142" y="161"/>
+  </g>
+</svg>

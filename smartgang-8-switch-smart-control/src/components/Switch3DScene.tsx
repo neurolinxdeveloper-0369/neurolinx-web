@@ -35,7 +35,9 @@ interface Switch3DSceneProps {
   expandedView?: boolean;
   faceplateArtwork?: HTMLImageElement;
   faceplateOverlay?: FaceplateOverlay;
-  plateScale?: readonly [number, number, number];
+  assemblyScale?: readonly [number, number, number];
+  faceplateScale?: readonly [number, number];
+  zoom?: number;
 }
 
 // Pre-allocated scratch objects for zero-GC animation loop
@@ -44,6 +46,9 @@ const _targetPos = new THREE.Vector3();
 const _targetLook = new THREE.Vector3();
 const _raycaster = new THREE.Raycaster();
 const _mouse = new THREE.Vector2();
+const FACEPLATE_WIDTH = 4.56;
+const FACEPLATE_HEIGHT = 2.36;
+const STACKED_PANEL_GAP = 0.075;
 
 interface GangMeshRef {
   id: number;
@@ -70,11 +75,17 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
   expandedView = false,
   faceplateArtwork,
   faceplateOverlay = 'none',
-  plateScale,
+  assemblyScale,
+  faceplateScale,
+  zoom = 1,
 }) => {
   const mountRef = useRef<HTMLDivElement>(null);
-  const plateScaleRef = useRef(plateScale);
-  plateScaleRef.current = plateScale;
+  const assemblyScaleRef = useRef(assemblyScale);
+  assemblyScaleRef.current = assemblyScale;
+  const faceplateScaleRef = useRef(faceplateScale);
+  faceplateScaleRef.current = faceplateScale;
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
   const hasArtwork = Boolean(faceplateArtwork);
 
   // Mutable refs to pass props into stable render loop
@@ -391,11 +402,30 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
     bezelMesh.receiveShadow = !isHeadless;
     faceplateGroup.add(bezelMesh);
 
-    // Main Faceplate Panel
-    const mainPlateMesh = new THREE.Mesh(new THREE.BoxGeometry(4.56, 2.36, 0.08), plateMat);
-    mainPlateMesh.position.z = 0.09;
-    mainPlateMesh.castShadow = !isHeadless;
-    faceplateGroup.add(mainPlateMesh);
+    const stackedFaceplates = iconsOnly && gangsRef.current.length === 16;
+    const plateHeight = stackedFaceplates ? (FACEPLATE_HEIGHT - STACKED_PANEL_GAP) / 2 : FACEPLATE_HEIGHT;
+    const plateGeometry = new THREE.BoxGeometry(FACEPLATE_WIDTH, plateHeight, 0.08);
+    const plateOffset = (plateHeight + STACKED_PANEL_GAP) / 2;
+    for (const y of stackedFaceplates ? [plateOffset, -plateOffset] : [0]) {
+      const plate = new THREE.Mesh(plateGeometry, plateMat);
+      plate.position.set(0, y, 0.09);
+      plate.castShadow = !isHeadless;
+      faceplateGroup.add(plate);
+    }
+    if (stackedFaceplates) {
+      const seamCover = new THREE.Mesh(
+        new THREE.BoxGeometry(FACEPLATE_WIDTH, STACKED_PANEL_GAP + 0.02, 0.035),
+        new THREE.MeshBasicMaterial({ color: 0x090b0e }),
+      );
+      seamCover.position.z = 0.106;
+      faceplateGroup.add(seamCover);
+    }
+    const plateCorners = [
+      new THREE.Vector3(-FACEPLATE_WIDTH / 2, -FACEPLATE_HEIGHT / 2, 0.13),
+      new THREE.Vector3(-FACEPLATE_WIDTH / 2, FACEPLATE_HEIGHT / 2, 0.13),
+      new THREE.Vector3(FACEPLATE_WIDTH / 2, -FACEPLATE_HEIGHT / 2, 0.13),
+      new THREE.Vector3(FACEPLATE_WIDTH / 2, FACEPLATE_HEIGHT / 2, 0.13),
+    ];
 
     // Gang Separation Divider Ribs (4 columns x 2 rows = 8 switch positions)
     const dividerMat = new THREE.MeshStandardMaterial({
@@ -430,12 +460,14 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
       gangsLayer: gangsGroup,
     };
 
-    // Build the 8 Gang switch units
-    // Grid: 2 rows (top row Y=+0.52, bottom row Y=-0.52), 4 columns (X: -1.61, -0.54, +0.54, +1.61)
-    const colXs = [-1.61, -0.54, 0.54, 1.61];
-    const rowYs = [0.52, -0.52];
-    const gangWidth = 0.98;
-    const gangHeight = 0.94;
+    const visibleGangs = gangsRef.current;
+    const columns = visibleGangs.length <= 4 ? 2 : 4;
+    const rows = Math.ceil(visibleGangs.length / columns);
+    const colXs = Array.from({ length: columns }, (_, col) => (col + 0.5) * 4.28 / columns - 2.14);
+    const rowYs = Array.from({ length: rows }, (_, row) => 1.04 - (row + 0.5) * 2.08 / rows);
+    const iconScale = Math.min(1, 2 / rows);
+    const gangWidth = 0.98 * iconScale;
+    const gangHeight = 0.94 * iconScale;
     const gangDepth = 0.06;
 
     if (iconsOnly) {
@@ -465,19 +497,10 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
 
     const gangMeshList: GangMeshRef[] = [];
 
-    for (let i = 0; i < 8; i++) {
-      const gangData = gangsRef.current[i] || {
-        id: i + 1,
-        name: `Switch ${i + 1}`,
-        icon: 'lightbulb' as const,
-        isOn: false,
-        isDimmable: false,
-        brightness: 100,
-        wattage: 50,
-      };
-
-      const col = i % 4;
-      const row = Math.floor(i / 4);
+    for (let i = 0; i < visibleGangs.length; i++) {
+      const gangData = visibleGangs[i];
+      const col = i % columns;
+      const row = Math.floor(i / columns);
       const posX = colXs[col];
       const posY = rowYs[row];
 
@@ -680,12 +703,7 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
       }
 
       const zoomBoost = 0.25 * Math.min(1, curAspect / 1.5) * (1 - explodedRef.current);
-      const targetZoom = expandedViewRef.current && preset !== 'macro' ? 1 + zoomBoost : 1;
-      if (camera.zoom !== targetZoom) {
-        const nextZoom = THREE.MathUtils.damp(camera.zoom, targetZoom, 8, dt);
-        camera.zoom = Math.abs(nextZoom - targetZoom) < 0.001 ? targetZoom : nextZoom;
-        camera.updateProjectionMatrix();
-      }
+      const preferredZoom = expandedViewRef.current && preset !== 'macro' ? 1 + zoomBoost : 1;
 
       // Smooth orbit drag integration
       if (appliedResetVersion !== resetVersionRef.current) {
@@ -697,8 +715,10 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
 
       rootAssembly.rotation.y = currentAzimuth;
       rootAssembly.rotation.x = currentElevation;
-      const scale = plateScaleRef.current;
+      const scale = assemblyScaleRef.current;
       if (scale) rootAssembly.scale.set(...scale);
+      const [frontX, frontY] = faceplateScaleRef.current ?? [1, 1];
+      faceplateGroup.scale.set(frontX, frontY, 1);
 
       // Smooth camera position damping
       camera.position.x = THREE.MathUtils.damp(camera.position.x, _targetPos.x, 6, dt);
@@ -721,6 +741,24 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
         if (!iconsOnly) {
           layers.gangsLayer.position.z = THREE.MathUtils.damp(layers.gangsLayer.position.z, exp * 1.3, 8, dt);
         }
+      }
+
+      let fitZoom = Infinity;
+      if (iconsOnly && preset !== 'macro') {
+        camera.updateMatrixWorld();
+        faceplateGroup.updateWorldMatrix(true, false);
+        let extent = 0;
+        for (const corner of plateCorners) {
+          _vec3.copy(corner).applyMatrix4(faceplateGroup.matrixWorld).project(camera);
+          extent = Math.max(extent, Math.abs(_vec3.x), Math.abs(_vec3.y));
+        }
+        if (extent > 0) fitZoom = camera.zoom * 0.91 / extent;
+      }
+      const targetZoom = Math.min(preferredZoom, fitZoom) * zoomRef.current;
+      if (camera.zoom !== targetZoom) {
+        const nextZoom = THREE.MathUtils.damp(camera.zoom, targetZoom, 8, dt);
+        camera.zoom = Math.min(fitZoom * Math.max(1, zoomRef.current), Math.abs(nextZoom - targetZoom) < 0.001 ? targetZoom : nextZoom);
+        camera.updateProjectionMatrix();
       }
 
       // Animate individual gang rockers (subtle tilt and depression)
@@ -792,7 +830,7 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
 
     const canvas = document.createElement('canvas');
     canvas.width = 1024;
-    canvas.height = Math.round(canvas.width * 2.36 / 4.56);
+    canvas.height = Math.round(canvas.width * FACEPLATE_HEIGHT / FACEPLATE_WIDTH);
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -805,11 +843,15 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
       ctx.fillStyle = faceplateOverlays[faceplateOverlay];
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
+    if (iconsOnly && gangsRef.current.length === 16) {
+      const gap = canvas.height * STACKED_PANEL_GAP / FACEPLATE_HEIGHT;
+      ctx.clearRect(0, (canvas.height - gap) / 2, canvas.width, gap);
+    }
 
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
     const material = new THREE.MeshBasicMaterial({ map: texture, alphaTest: 0.01, toneMapped: false });
-    const geometry = new THREE.PlaneGeometry(4.56, 2.36);
+    const geometry = new THREE.PlaneGeometry(FACEPLATE_WIDTH, FACEPLATE_HEIGHT);
     const print = new THREE.Mesh(geometry, material);
     print.position.z = 0.131;
     faceplate.add(print);
@@ -820,7 +862,7 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
       material.dispose();
       texture.dispose();
     };
-  }, [faceplateArtwork, faceplateOverlay]);
+  }, [faceplateArtwork, faceplateOverlay, iconsOnly]);
 
   // Update gang textures and LED colors when gangs or finish change
   useEffect(() => {
