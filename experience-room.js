@@ -101,7 +101,7 @@ async function mountTour() {
     living: [-1.64, 1.69, 4.33, Math.PI],
     kitchen: [-3.18, 1.78, -1.29, 0],
     work: [6.33, 1.56, 1.35, -Math.PI / 2],
-    bedroom: [13.71, 1.58, 0.15, -Math.PI / 2],
+    bedroom: [11.73, 1.55, 2.39, Math.PI],
   };
   const panels = Object.fromEntries(Object.entries(panelPlacements).map(([id, placement]) =>
     [id, mountWallPanel(THREE, scene, rooms[id], placement, id === 'living' ? artwork : null)],
@@ -136,7 +136,7 @@ async function mountTour() {
     living: { x: start.x, z: start.z, yaw: initialYaw, pitch: initialPitch },
     kitchen: { x: -2.06, z: 0.68, yaw: 0.04, pitch: -0.16 },
     work: { x: 3.6, z: 1.35, yaw: -0.57, pitch: -0.14 },
-    bedroom: { x: 10.45, z: 1.84, yaw: -1.03, pitch: -0.13 },
+    bedroom: { x: 10.45, z: 1.84, yaw: -1.48, pitch: -0.13 },
   };
   let yaw = initialYaw;
   let pitch = initialPitch;
