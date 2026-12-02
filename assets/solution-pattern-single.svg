@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="252" height="168" viewBox="0 0 252 168" fill="none">
+  <g stroke="#72767a" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" opacity=".46">
+    <circle cx="32" cy="21" r="11"/><text x="32" y="24" fill="#72767a" stroke="none" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="600">Ph</text>
+    <circle cx="171" cy="21" r="11"/><text x="171" y="24" fill="#72767a" stroke="none" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="600">N</text>
+    <path d="M79 21h8c5 0 5-7 10-7s5 7 10 7 5-7 10-7 5 7 10 7h7"/>
+    <circle cx="209" cy="21" r="11"/><text x="209" y="24" fill="#72767a" stroke="none" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="600">A</text>
+  </g>
+</svg>

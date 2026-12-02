@@ -411,37 +411,45 @@ export default function Index() {
                 <h3>{"Solar & Wind Generation Monitoring"}</h3>
                 <p>{"Designed hardware to monitor AC energy generation from solar and wind systems, with GSM, Wi-Fi, Ethernet, RS-485, and RS-232 connectivity."}</p>
               </li>
-              <li>
-                <span>{"Energy intelligence"}</span>
-                <h3>{"Industrial Energy Metering"}</h3>
-                <p>{"Developed industrial-grade single-phase and three-phase metering with a dashboard and support for RS-232, RS-485, IR, Ethernet, GSM, and Wi-Fi."}</p>
-              </li>
-              <li>
-                <span>{"Infrastructure automation"}</span>
-                <h3>{"LoRa Streetlight Automation"}</h3>
-                <p>{"Developed solar-compatible streetlight controls with power monitoring, remote on/off switching, and scheduled operation over LoRa."}</p>
-              </li>
-              <li>
-                <span>{"Wireless controls"}</span>
-                <h3>{"Long-Range RF & LoRa Switching"}</h3>
-                <p>{"Developed a wireless system for changing switch states over distances of at least 2 km."}</p>
-              </li>
-              <li>
-                <span>{"Electrical sensing"}</span>
-                <h3>{"Non-Contact Voltage Detector"}</h3>
-                <p>{"Developed a sensing channel for detecting the presence of an energized phase without direct electrical contact."}</p>
-              </li>
-              <li>
-                <span>{"Railway electronics"}</span>
-                <h3>{"Locomotive Signal Exchanger"}</h3>
-                <p>{"Developed a locomotive-mounted unit with red and green indications and simple controls."}</p>
-              </li>
-              <li>
-                <span>{"Power electronics"}</span>
-                <h3>{"150 W AC/DC Power Card"}</h3>
-                <p>{"Designed a single board that accepts 240 V AC or 110 V DC and supports 24 V, 12 V, or 5 V DC outputs, with a 5 A output rating."}</p>
-              </li>
             </ul>
+            <div className="home-work-carousel" role="region" aria-label="More projects">
+              <ul className="home-work-track" tabIndex={0} aria-label="Projects">
+                <li>
+                  <span>{"Energy intelligence"}</span>
+                  <h3>{"Industrial Energy Metering"}</h3>
+                  <p>{"Developed industrial-grade single-phase and three-phase metering with a dashboard and support for RS-232, RS-485, IR, Ethernet, GSM, and Wi-Fi."}</p>
+                </li>
+                <li>
+                  <span>{"Infrastructure automation"}</span>
+                  <h3>{"LoRa Streetlight Automation"}</h3>
+                  <p>{"Developed solar-compatible streetlight controls with power monitoring, remote on/off switching, and scheduled operation over LoRa."}</p>
+                </li>
+                <li>
+                  <span>{"Wireless controls"}</span>
+                  <h3>{"Long-Range RF & LoRa Switching"}</h3>
+                  <p>{"Developed a wireless system for changing switch states over distances of at least 2 km."}</p>
+                </li>
+                <li>
+                  <span>{"Electrical sensing"}</span>
+                  <h3>{"Non-Contact Voltage Detector"}</h3>
+                  <p>{"Developed a sensing channel for detecting the presence of an energized phase without direct electrical contact."}</p>
+                </li>
+                <li>
+                  <span>{"Railway electronics"}</span>
+                  <h3>{"Locomotive Signal Exchanger"}</h3>
+                  <p>{"Developed a locomotive-mounted unit with red and green indications and simple controls."}</p>
+                </li>
+                <li>
+                  <span>{"Power electronics"}</span>
+                  <h3>{"150 W AC/DC Power Card"}</h3>
+                  <p>{"Designed a single board that accepts 240 V AC or 110 V DC and supports 24 V, 12 V, or 5 V DC outputs, with a 5 A output rating."}</p>
+                </li>
+              </ul>
+              <div className="home-work-controls" hidden>
+                <button type="button" data-work-step="-1" aria-label="Previous projects"><span aria-hidden="true">&#8592;</span></button>
+                <button type="button" data-work-step="1" aria-label="Next projects"><span aria-hidden="true">&#8594;</span></button>
+              </div>
+            </div>
           </div>
         </section>
         <footer className={"site-footer home-footer"} id={"footer"}>

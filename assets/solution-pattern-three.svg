@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="252" height="168" viewBox="0 0 252 168" fill="none">
+  <g stroke="#72767a" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" opacity=".46">
+    <circle cx="28" cy="21" r="11"/><text x="28" y="24" fill="#72767a" stroke="none" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="600">R</text>
+    <circle cx="100" cy="21" r="11"/><text x="100" y="24" fill="#72767a" stroke="none" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="600">Y</text>
+    <circle cx="174" cy="21" r="11"/><text x="174" y="24" fill="#72767a" stroke="none" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="600">B</text>
+    <circle cx="130" cy="21" r="11"/><text x="130" y="24" fill="#72767a" stroke="none" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="600">V</text>
+    <g transform="translate(215 8)"><rect width="22" height="27" rx="3"/><path d="M5 6h12v6H5z"/><circle cx="11" cy="19" r="2.5"/><path d="M6 27v4m10-4v4"/></g>
+    <circle cx="63" cy="21" r="11"/><text x="63" y="24" fill="#72767a" stroke="none" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="600">A</text>
+  </g>
+</svg>

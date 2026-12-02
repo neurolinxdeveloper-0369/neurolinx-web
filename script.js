@@ -892,3 +892,59 @@ document.querySelectorAll('[data-product-view]').forEach((view) => {
     else rotate(-12, 18);
   });
 });
+
+
+document.querySelectorAll('.home-work-carousel').forEach((carousel) => {
+  const track = carousel.querySelector('.home-work-track');
+  const cards = Array.from(track.children);
+  const controls = carousel.querySelector('.home-work-controls');
+  const narrow = window.matchMedia('(max-width: 680px)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let hovered = false;
+  let visible = false;
+  let timer;
+
+  function advance(direction) {
+    const cardsPerPage = narrow.matches ? 1 : 2;
+    const stride = cards[cardsPerPage].offsetLeft - cards[0].offsetLeft;
+    const pageCount = Math.ceil(cards.length / cardsPerPage);
+    const currentPage = Math.round(track.scrollLeft / stride);
+    const nextPage = (currentPage + direction + pageCount) % pageCount;
+    track.scrollTo({
+      left: cards[nextPage * cardsPerPage].offsetLeft - cards[0].offsetLeft,
+      behavior: reducedMotion.matches ? 'instant' : 'smooth',
+    });
+  }
+
+  function restartTimer() {
+    window.clearInterval(timer);
+    if (reducedMotion.matches || hovered || !visible || document.hidden) return;
+    timer = window.setInterval(() => {
+      if (!carousel.matches(':focus-within')) advance(1);
+    }, 2000);
+  }
+
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    restartTimer();
+  });
+  observer.observe(track);
+  document.addEventListener('visibilitychange', restartTimer);
+  carousel.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    hovered = true;
+    restartTimer();
+  });
+  carousel.addEventListener('pointerleave', () => {
+    hovered = false;
+    restartTimer();
+  });
+  controls.querySelectorAll('[data-work-step]').forEach((button) => {
+    button.addEventListener('click', () => {
+      advance(Number(button.dataset.workStep));
+      restartTimer();
+    });
+  });
+  reducedMotion.addEventListener('change', restartTimer);
+  controls.hidden = false;
+});
