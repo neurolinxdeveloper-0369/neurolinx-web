@@ -14,26 +14,26 @@ export default function OurWork() {
       <body className={"theme-black"}>
         <header className={"navbar"}>
           <div className={"nav-container"}>
-            <a href={"index.html#home"} className={"nav-logo"} aria-label={"Neurolinx Home"}>
+            <a href={"/#home"} className={"nav-logo"} aria-label={"Neurolinx Home"}>
               <img src={"assets/logo.png"} alt={"Neurolinx Logo"} className={"brand-logo"} />
             </a>
             <nav className={"nav-center"} aria-label={"Main Navigation"}>
               <div className={"nav-pills-wrap"}>
-                <a href={"index.html#home"} className={"nav-item"}>{"Home"}</a>
+                <a href={"/#home"} className={"nav-item"}>{"Home"}</a>
                 <span className={"nav-dot"} aria-hidden={"true"}>{"•"}</span>
-                <a href={"what-we-build.html"} className={"nav-item"}>{"What We Build"}</a>
+                <a href={"/what-we-build"} className={"nav-item"}>{"What We Build"}</a>
                 <span className={"nav-dot"} aria-hidden={"true"}>{"•"}</span>
-                <a href={"build-with-us.html"} className={"nav-item"}>{"Build With Us"}</a>
+                <a href={"/build-with-us"} className={"nav-item"}>{"Build With Us"}</a>
                 <span className={"nav-dot"} aria-hidden={"true"}>{"•"}</span>
-                <a href={"our-work.html"} className={"nav-item active"} aria-current={"page"}>{"Our Work"}</a>
+                <a href={"/our-work"} className={"nav-item active"} aria-current={"page"}>{"Our Work"}</a>
                 <span className={"nav-dot"} aria-hidden={"true"}>{"•"}</span>
-                <a href={"whats-next.html"} className={"nav-item"}>{"What Next"}</a>
+                <a href={"/whats-next"} className={"nav-item"}>{"What Next"}</a>
                 <span className={"nav-dot"} aria-hidden={"true"}>{"•"}</span>
                 <a href={"#footer"} className={"nav-item"}>{"Company"}</a>
               </div>
             </nav>
             <div className={"nav-right"}>
-              <a href={"build-with-us.html#enquiry"} className={"btn-dark-pill nav-cta-btn"}>
+              <a href={"/build-with-us#enquiry"} className={"btn-dark-pill nav-cta-btn"}>
                 <span className={"btn-text-roll"}>
                   <span className={"roll-text primary"}>{"Experience View"}</span>
                   <span className={"roll-text secondary"} aria-hidden={"true"}>{"Experience View"}</span>
@@ -60,15 +60,15 @@ export default function OurWork() {
           </div>
           <div className={"mobile-menu"} id={"mobileMenu"}>
             <div className={"mobile-links"}>
-              <a href={"index.html#home"} className={"mobile-nav-item"}>{"Home"}</a>
-              <a href={"what-we-build.html"} className={"mobile-nav-item"}>{"What We Build"}</a>
-              <a href={"build-with-us.html"} className={"mobile-nav-item"}>{"Build With Us"}</a>
-              <a href={"our-work.html"} className={"mobile-nav-item active"} aria-current={"page"}>{"Our Work"}</a>
-              <a href={"whats-next.html"} className={"mobile-nav-item"}>{"What Next"}</a>
+              <a href={"/#home"} className={"mobile-nav-item"}>{"Home"}</a>
+              <a href={"/what-we-build"} className={"mobile-nav-item"}>{"What We Build"}</a>
+              <a href={"/build-with-us"} className={"mobile-nav-item"}>{"Build With Us"}</a>
+              <a href={"/our-work"} className={"mobile-nav-item active"} aria-current={"page"}>{"Our Work"}</a>
+              <a href={"/whats-next"} className={"mobile-nav-item"}>{"What Next"}</a>
               <a href={"#footer"} className={"mobile-nav-item"}>{"Company"}</a>
             </div>
             <div className={"mobile-cta-wrap"}>
-              <a href={"build-with-us.html#enquiry"} className={"btn-dark-pill mobile-cta"}>
+              <a href={"/build-with-us#enquiry"} className={"btn-dark-pill mobile-cta"}>
                 <span className={"btn-text-roll"}>
                   <span className={"roll-text primary"}>{"Experience View"}</span>
                   <span className={"roll-text secondary"} aria-hidden={"true"}>{"Experience View"}</span>
@@ -109,7 +109,7 @@ export default function OurWork() {
                   <p className={"subpage-lead ow-lead"} id={"owDescription"}>{"\n              Explore selected projects across railway electronics, automation, connected systems, and software.\n            "}</p>
                 </div>
                 <div className={"ow-header-cta"}>
-                  <a href={"build-with-us.html?topic=Our%20Work%20%E2%80%94%20Completed%20Projects%20Enquiry#enquiry"} className={"btn-dark-pill subpage-cta-btn"} id={"owPrimaryCta"}>
+                  <a href={"/build-with-us?topic=Our%20Work%20%E2%80%94%20Completed%20Projects%20Enquiry#enquiry"} className={"btn-dark-pill subpage-cta-btn"} id={"owPrimaryCta"}>
                     <span className={"btn-text-roll"}>
                       <span className={"roll-text primary"} data-cta-primary={""}>{"View Our Work"}</span>
                       <span className={"roll-text secondary"} aria-hidden={"true"} data-cta-secondary={""}>{"View Our Work"}</span>
@@ -130,13 +130,13 @@ export default function OurWork() {
                 </div>
               </div>
               <div className={"ow-projects-grid"} id={"ourWorkProjectsRoot"}></div>
-              <noscript>{"\n          <div class=\"wwb-noscript-notice\">\n            <p>\n              Enable JavaScript to view selected project cards, or contact us via\n              <a href=\"build-with-us.html#enquiry\">our enquiry form</a>.\n            </p>\n          </div>\n        "}</noscript>
+              <noscript>{"\n          <div class=\"wwb-noscript-notice\">\n            <p>\n              Enable JavaScript to view selected project cards, or contact us via\n              <a href=\"/build-with-us#enquiry\">our enquiry form</a>.\n            </p>\n          </div>\n        "}</noscript>
             </section>
           </div>
         </main>
         <footer className={"site-footer home-footer"} id={"footer"}>
           <div className={"home-footer-brand"}>
-            <a href={"index.html#home"} aria-label={"Neurolinx home"}>
+            <a href={"/#home"} aria-label={"Neurolinx home"}>
               <img src={"assets/logo.png"} alt={"Neurolinx Global Private Limited"} className={"footer-brand-logo"} />
             </a>
             <ul className={"home-footer-capabilities"} aria-label={"Capabilities"}>
@@ -147,10 +147,10 @@ export default function OurWork() {
           </div>
           <div className={"home-footer-directory"}>
             <nav className={"home-footer-nav"} aria-label={"Footer"}>
-              <a href={"index.html#what-we-build"}>{"Our Story"}</a>
-              <a href={"what-we-build.html"}>{"What We Build"}</a>
-              <a href={"our-work.html"}>{"Our Work"}</a>
-              <a href={"build-with-us.html"}>{"Build With Us"}</a>
+              <a href={"/#what-we-build"}>{"Our Story"}</a>
+              <a href={"/what-we-build"}>{"What We Build"}</a>
+              <a href={"/our-work"}>{"Our Work"}</a>
+              <a href={"/build-with-us"}>{"Build With Us"}</a>
               <a href={"#footer-contact"}>{"Contact Us"}</a>
             </nav>
             <address className={"home-footer-contact"} id={"footer-contact"}>

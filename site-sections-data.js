@@ -58,7 +58,7 @@ window.NEUROLINX_SECTIONS_DATA = {
       'Explore selected projects across railway electronics, automation, connected systems, and software.',
     cta: {
       label: 'View Our Work',
-      href: 'build-with-us.html?topic=Our%20Work%20%E2%80%94%20Completed%20Projects%20Enquiry#enquiry',
+      href: '/build-with-us?topic=Our%20Work%20%E2%80%94%20Completed%20Projects%20Enquiry#enquiry',
     },
     projects: [
       {
@@ -126,7 +126,7 @@ window.NEUROLINX_SECTIONS_DATA = {
     ],
     cta: {
       label: 'Explore What’s Next',
-      href: 'build-with-us.html?topic=What%E2%80%99s%20Next%20%E2%80%94%20Future%20Engineering%20Initiatives#enquiry',
+      href: '/build-with-us?topic=What%E2%80%99s%20Next%20%E2%80%94%20Future%20Engineering%20Initiatives#enquiry',
     },
     allowedStatuses: ['Planned', 'In Development', 'Pilot', 'Launched'],
     initiatives: [

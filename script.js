@@ -36,10 +36,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // Active navigation link highlighting across separate pages and Company (#footer)
   const getPageTopicKey = () => {
     const path = (window.location.pathname || '').toLowerCase();
-    if (path.endsWith('/what-we-build.html') || path.endsWith('what-we-build.html')) return 'what we build';
-    if (path.endsWith('/build-with-us.html') || path.endsWith('build-with-us.html')) return 'build with us';
-    if (path.endsWith('/our-work.html') || path.endsWith('our-work.html')) return 'our work';
-    if (path.endsWith('/whats-next.html') || path.endsWith('whats-next.html')) return 'what next';
+    if (path.endsWith('/what-we-build') || path.endsWith('/what-we-build.html')) return 'what we build';
+    if (path.endsWith('/build-with-us') || path.endsWith('/build-with-us.html')) return 'build with us';
+    if (path.endsWith('/our-work') || path.endsWith('/our-work.html')) return 'our work';
+    if (path.endsWith('/whats-next') || path.endsWith('/whats-next.html')) return 'what next';
     return 'home';
   };
 
@@ -283,7 +283,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (hasDetailUrl) {
         link.href = item.actionHref.trim();
       } else {
-        link.href = `build-with-us.html?topic=${encodeURIComponent(prefillTopic)}#enquiry`;
+        link.href = `/build-with-us?topic=${encodeURIComponent(prefillTopic)}#enquiry`;
         link.dataset.enquiryTopic = prefillTopic;
       }
 

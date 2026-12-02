@@ -16,7 +16,19 @@ const MIME_TYPES = {
 };
 
 const server = http.createServer((req, res) => {
-  let reqUrl = req.url.split('?')[0];
+  const queryStart = req.url.indexOf('?');
+  const query = queryStart < 0 ? '' : req.url.slice(queryStart);
+  let reqUrl = queryStart < 0 ? req.url : req.url.slice(0, queryStart);
+  const legacyRoute = /^\/(index|what-we-build|build-with-us|our-work|whats-next)\.html$/.exec(reqUrl);
+  if (legacyRoute) {
+    const route = legacyRoute[1] === 'index' ? '/' : `/${legacyRoute[1]}`;
+    res.writeHead(308, { Location: route + query });
+    res.end();
+    return;
+  }
+  if (/^\/(what-we-build|build-with-us|our-work|whats-next)$/.test(reqUrl)) {
+    reqUrl += '.html';
+  }
   if (reqUrl === '/' || reqUrl === '') {
     reqUrl = '/index.html';
   }

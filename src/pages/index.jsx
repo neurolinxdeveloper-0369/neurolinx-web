@@ -21,13 +21,13 @@ export default function Index() {
               <div className={"nav-pills-wrap"}>
                 <a href={"#home"} className={"nav-item active"} aria-current={"page"}>{"Home"}</a>
                 <span className={"nav-dot"} aria-hidden={"true"}>{"•"}</span>
-                <a href={"what-we-build.html"} className={"nav-item"}>{"What We Build"}</a>
+                <a href={"/what-we-build"} className={"nav-item"}>{"What We Build"}</a>
                 <span className={"nav-dot"} aria-hidden={"true"}>{"•"}</span>
-                <a href={"build-with-us.html"} className={"nav-item"}>{"Build With Us"}</a>
+                <a href={"/build-with-us"} className={"nav-item"}>{"Build With Us"}</a>
                 <span className={"nav-dot"} aria-hidden={"true"}>{"•"}</span>
-                <a href={"our-work.html"} className={"nav-item"}>{"Our Work"}</a>
+                <a href={"/our-work"} className={"nav-item"}>{"Our Work"}</a>
                 <span className={"nav-dot"} aria-hidden={"true"}>{"•"}</span>
-                <a href={"whats-next.html"} className={"nav-item"}>{"What Next"}</a>
+                <a href={"/whats-next"} className={"nav-item"}>{"What Next"}</a>
                 <span className={"nav-dot"} aria-hidden={"true"}>{"•"}</span>
                 <a href={"#footer"} className={"nav-item"}>{"Company"}</a>
               </div>
@@ -61,10 +61,10 @@ export default function Index() {
           <div className={"mobile-menu"} id={"mobileMenu"}>
             <div className={"mobile-links"}>
               <a href={"#home"} className={"mobile-nav-item active"} aria-current={"page"}>{"Home"}</a>
-              <a href={"what-we-build.html"} className={"mobile-nav-item"}>{"What We Build"}</a>
-              <a href={"build-with-us.html"} className={"mobile-nav-item"}>{"Build With Us"}</a>
-              <a href={"our-work.html"} className={"mobile-nav-item"}>{"Our Work"}</a>
-              <a href={"whats-next.html"} className={"mobile-nav-item"}>{"What Next"}</a>
+              <a href={"/what-we-build"} className={"mobile-nav-item"}>{"What We Build"}</a>
+              <a href={"/build-with-us"} className={"mobile-nav-item"}>{"Build With Us"}</a>
+              <a href={"/our-work"} className={"mobile-nav-item"}>{"Our Work"}</a>
+              <a href={"/whats-next"} className={"mobile-nav-item"}>{"What Next"}</a>
               <a href={"#footer"} className={"mobile-nav-item"}>{"Company"}</a>
             </div>
             <div className={"mobile-cta-wrap"}>
@@ -186,7 +186,7 @@ export default function Index() {
                     <span className={"badge-dot"} aria-hidden={"true"}></span>
                     <span className={"badge-text"}>{"What We Build"}</span>
                   </h2>
-                  <a href={"what-we-build.html#product-showcase"} className={"btn-dark-pill btn-about-cta what-we-build-explore"}>
+                  <a href={"/what-we-build#product-showcase"} className={"btn-dark-pill btn-about-cta what-we-build-explore"}>
                     <span className={"btn-text-roll"}>
                       <span className={"roll-text primary"}>{"Explore More"}</span>
                       <span className={"roll-text secondary"} aria-hidden={"true"}>{"Explore More"}</span>
@@ -395,7 +395,7 @@ export default function Index() {
           <div className={"home-work-inner"}>
             <header className={"home-work-header"}>
               <h2 id={"home-work-title"}>{"Our Work"}</h2>
-              <a href={"our-work.html"}>
+              <a href={"/our-work"}>
                 {"View more projects "}
                 <span aria-hidden={"true"}>{"↗"}</span>
               </a>
@@ -458,9 +458,9 @@ export default function Index() {
           <div className={"home-footer-directory"}>
             <nav className={"home-footer-nav"} aria-label={"Footer"}>
               <a href={"#what-we-build"}>{"Our Story"}</a>
-              <a href={"what-we-build.html"}>{"What We Build"}</a>
-              <a href={"our-work.html"}>{"Our Work"}</a>
-              <a href={"build-with-us.html"}>{"Build With Us"}</a>
+              <a href={"/what-we-build"}>{"What We Build"}</a>
+              <a href={"/our-work"}>{"Our Work"}</a>
+              <a href={"/build-with-us"}>{"Build With Us"}</a>
               <a href={"#footer-contact"}>{"Contact Us"}</a>
             </nav>
             <address className={"home-footer-contact"} id={"footer-contact"}>
