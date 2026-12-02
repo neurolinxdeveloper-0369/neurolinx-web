@@ -861,23 +861,7 @@ const productCard = document.querySelector('.what-we-build-heading-card');
 if (productCard) {
   const slides = [...productCard.querySelectorAll('[data-product-slide]')];
   const slideControl = productCard.querySelector('.what-we-build-slide-control');
-  const panelFrame = slides[0]?.querySelector('iframe');
   let currentSlide = 0;
-  let panelIs3D = false;
-
-  function syncShowcaseBackground() {
-    if (productCard.classList.contains('wwb-page-showcase')) {
-      productCard.classList.toggle('is-3d-view', currentSlide === 0 && panelIs3D);
-    }
-  }
-
-  if (panelFrame && productCard.classList.contains('wwb-page-showcase')) {
-    window.addEventListener('message', (event) => {
-      if (event.origin !== location.origin || event.source !== panelFrame.contentWindow || event.data?.type !== 'smartgang-view') return;
-      panelIs3D = event.data.is3D === true;
-      syncShowcaseBackground();
-    });
-  }
 
   if (slides.length > 1 && slideControl) {
     const arrow = slideControl.querySelector('.what-we-build-slide-arrow');
@@ -891,7 +875,6 @@ if (productCard) {
       const nextSlide = (currentSlide + 1) % slides.length;
       slideControl.setAttribute('aria-label', 'Swipe to see products: show ' + labels[nextSlide]);
       arrow.textContent = nextSlide === 0 ? '←' : '→';
-      syncShowcaseBackground();
     });
   }
 }

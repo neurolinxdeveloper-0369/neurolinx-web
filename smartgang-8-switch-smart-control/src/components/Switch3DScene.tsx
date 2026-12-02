@@ -38,6 +38,7 @@ interface Switch3DSceneProps {
   assemblyScale?: readonly [number, number, number];
   faceplateScale?: readonly [number, number];
   closedHousing?: boolean;
+  lockRotation?: boolean;
   zoom?: number;
 }
 
@@ -79,6 +80,7 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
   assemblyScale,
   faceplateScale,
   closedHousing = false,
+  lockRotation = false,
   zoom = 1,
 }) => {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -86,6 +88,8 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
   assemblyScaleRef.current = assemblyScale;
   const faceplateScaleRef = useRef(faceplateScale);
   faceplateScaleRef.current = faceplateScale;
+  const lockRotationRef = useRef(lockRotation);
+  lockRotationRef.current = lockRotation;
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
   const hasArtwork = Boolean(faceplateArtwork);
@@ -290,13 +294,88 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
     const boxMesh = new THREE.Mesh(new THREE.BoxGeometry(4.7, 2.5, 0.4), boxMat);
     boxMesh.position.z = iconsOnly ? -0.75 : -0.5;
     wallGroup.add(boxMesh);
-    const assembledBox = closedHousing ? new THREE.Mesh(
-      new THREE.BoxGeometry(4.15, 2.01, 0.72),
-      boxMat,
-    ) : null;
+    const assembledBox = closedHousing ? new THREE.Group() : null;
     if (assembledBox) {
-      assembledBox.position.z = -0.34;
       rootAssembly.add(assembledBox);
+      const banks = [
+        { left: -1.72, pitch: 0.21, labels: ['L', 'N'] },
+        { left: -0.93, pitch: 0.29, labels: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8'] },
+      ];
+      const plastic = new THREE.MeshStandardMaterial({ color: 0x45823c, roughness: 0.64 });
+      const screw = new THREE.MeshStandardMaterial({ color: 0xc3c9cf, metalness: 0.65, roughness: 0.38 });
+      const recess = new THREE.MeshBasicMaterial({ color: 0x101513 });
+
+      function addHousingBlock(width: number, height: number, depth: number, x: number, y: number, z: number, material: THREE.Material) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+        mesh.position.set(x, y, z);
+        assembledBox!.add(mesh);
+      }
+
+      addHousingBlock(4.15, 1.66, 0.72, 0, 0.175, -0.34, boxMat);
+      addHousingBlock(4.15, 0.35, 0.15, 0, -0.83, -0.055, boxMat);
+      const redWire = new THREE.MeshStandardMaterial({ color: 0xcd262b, roughness: 0.45 });
+      const blackWire = new THREE.MeshStandardMaterial({ color: 0x131419, roughness: 0.45 });
+
+      function addWire(material: THREE.Material, points: [number, number, number][]) {
+        const curve = new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+        assembledBox!.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.029, 8, false), material));
+      }
+
+      let wallEdge = -2.075;
+      for (const bank of banks) {
+        const bankWidth = bank.pitch * bank.labels.length;
+        addHousingBlock(bank.left - wallEdge, 0.35, 0.57, (bank.left + wallEdge) / 2, -0.83, -0.415, boxMat);
+        wallEdge = bank.left + bankWidth;
+        const labelsCanvas = document.createElement('canvas');
+        labelsCanvas.width = bank.labels.length * 96;
+        labelsCanvas.height = 64;
+        const context = labelsCanvas.getContext('2d');
+        if (context) {
+          context.fillStyle = '#fafafa';
+          context.font = 'bold 36px sans-serif';
+          context.textAlign = 'center';
+          context.textBaseline = 'middle';
+          bank.labels.forEach((label, index) => context.fillText(label, index * 96 + 48, 32));
+          const ink = new THREE.CanvasTexture(labelsCanvas);
+          ink.colorSpace = THREE.SRGBColorSpace;
+          const plate = new THREE.Mesh(new THREE.PlaneGeometry(bankWidth, 0.13),
+            new THREE.MeshBasicMaterial({ map: ink, transparent: true, depthWrite: false }));
+          plate.rotation.x = Math.PI / 2;
+          plate.position.set(bank.left + bankWidth / 2, -1.007, -0.09);
+          assembledBox.add(plate);
+        }
+        bank.labels.forEach((_, index) => {
+          const x = bank.left + (index + 0.5) * bank.pitch;
+          const cell = bank.pitch - 0.022;
+          addHousingBlock(cell, 0.25, 0.46, x, -0.805, -0.412, plastic);
+          const head = new THREE.Mesh(new THREE.CylinderGeometry(0.063, 0.063, 0.018, 16), screw);
+          head.position.set(x, -0.938, -0.41);
+          assembledBox.add(head);
+          addHousingBlock(0.091, 0.003, 0.015, x, -0.948, -0.41, recess);
+          const port = new THREE.Mesh(new THREE.CircleGeometry(0.054, 16), recess);
+          port.rotation.y = Math.PI;
+          port.position.set(x, -0.825, -0.643);
+          assembledBox.add(port);
+          if (bank.labels.length === 2) {
+            const neutral = index === 1;
+            addWire(neutral ? blackWire : redWire, [
+              [x, -0.825, -0.64],
+              [x, -0.89, -0.92],
+              [x - 0.15, -1.45, -1.03],
+              [x - 0.15, -1.55, -1.03],
+            ]);
+          } else {
+            addWire(redWire, [
+              [x, -0.825, -0.64], [x, -0.9, -0.85], [x, -1.25, -0.98],
+            ]);
+            addHousingBlock(0.15, 0.16, 0.12, x, -1.32, -0.98, recess);
+            addWire(blackWire, [
+              [x, -1.37, -0.98], [x, -1.53, -0.99], [x, -1.75, -1.03],
+            ]);
+          }
+        });
+      }
+      addHousingBlock(2.075 - wallEdge, 0.35, 0.57, (wallEdge + 2.075) / 2, -0.83, -0.415, boxMat);
     }
 
     // Soft Radial Contact Shadow plane directly behind faceplate
@@ -613,8 +692,11 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
         if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
           hasMovedMuch = true;
         }
-        targetAzimuth += dx * 0.005;
-        targetElevation = Math.max(-0.6, Math.min(0.6, targetElevation + dy * 0.005));
+        if (!lockRotationRef.current) {
+          targetAzimuth += dx * 0.005;
+          targetElevation += dy * 0.005;
+          if (!closedHousing) targetElevation = Math.max(-0.6, Math.min(0.6, targetElevation));
+        }
         pointerStartX = e.clientX;
         pointerStartY = e.clientY;
       } else {
@@ -628,7 +710,7 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
           renderer.domElement.style.cursor = 'pointer';
         } else {
           hoveredGangIdRef.current = null;
-          renderer.domElement.style.cursor = 'grab';
+          renderer.domElement.style.cursor = lockRotationRef.current ? 'default' : 'grab';
         }
       }
     };
@@ -652,11 +734,11 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
         }
       }
       isPointerDown = false;
-      renderer.domElement.style.cursor = hoveredGangIdRef.current ? 'pointer' : 'grab';
+      renderer.domElement.style.cursor = hoveredGangIdRef.current ? 'pointer' : lockRotationRef.current ? 'default' : 'grab';
     };
 
     const domEl = renderer.domElement;
-    domEl.style.cursor = 'grab';
+    domEl.style.cursor = lockRotationRef.current ? 'default' : 'grab';
     domEl.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerup', handlePointerUp);
@@ -720,6 +802,7 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
         appliedResetVersion = resetVersionRef.current;
         targetAzimuth = targetElevation = 0;
       }
+      if (lockRotationRef.current) targetAzimuth = targetElevation = 0;
       currentAzimuth = THREE.MathUtils.damp(currentAzimuth, targetAzimuth, 9, dt);
       currentElevation = THREE.MathUtils.damp(currentElevation, targetElevation, 9, dt);
 

@@ -387,7 +387,10 @@ export default function Index() {
         <section className={"home-work"} id={"our-work"} aria-labelledby={"home-work-title"}>
           <div className={"home-work-inner"}>
             <header className={"home-work-header"}>
-              <h2 id={"home-work-title"}>{"Our Work"}</h2>
+              <h2 id={"home-work-title"}>
+                <span>Our</span>{" "}
+                <span className="home-work-title-outline">Work</span>
+              </h2>
               <a href={"/our-work"}>
                 {"View more projects "}
                 <span aria-hidden={"true"}>{"↗"}</span>

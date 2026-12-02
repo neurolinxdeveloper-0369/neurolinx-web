@@ -419,3 +419,187 @@
   outline: 2px solid #073c54;
   outline-offset: 1px;
 }
+
+.panel-view-layout { grid-template-columns: minmax(0, 1fr) minmax(7rem, 26%); }
+.panel-view-buttons { grid-template-columns: minmax(0, 1fr); max-height: 100%; overflow-y: auto; }
+.panel-view-buttons button {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.25rem;
+  background: #fff;
+  border-color: #d4d7dd;
+  color: #171719;
+  font-size: clamp(0.55rem, 2vw, 0.8rem);
+}
+.panel-view-buttons button[aria-pressed="true"] {
+  border-color: #4775a3;
+  background: #e6eef7;
+}
+.panel-view-buttons svg { display: block; width: 100%; max-height: clamp(1.5rem, 10vh, 4.5rem); }
+.panel-view-layout { position: relative; padding-bottom: 3.25rem; }
+.panel-open-3d {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.4rem;
+  width: 42px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid #646469;
+  border-radius: 50%;
+  background: #18181b;
+  color: #fff;
+  font: 700 0.8rem system-ui, sans-serif;
+  cursor: pointer;
+}
+.panel-open-3d:focus-visible { outline: 2px solid #4775a3; outline-offset: 2px; }
+
+@media (max-width: 600px) {
+  .panel-view-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .panel-view-buttons {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .panel-view-buttons svg { max-height: 2.75rem; }
+}
+
+@media (min-width: 601px) {
+  .panel-view-buttons {
+    height: 100%;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .panel-view-buttons button {
+    align-items: center;
+    min-height: 0;
+    padding: 2px 6px;
+  }
+  .panel-view-buttons svg { max-height: min(100%, 7rem); }
+}
+
+.modular-showcase {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "model" "dock";
+}
+.modular-showcase.has-accessory {
+  grid-template-columns: minmax(0, 1fr) min(42%, calc(100vh * 417 / 872 + 0.75rem));
+  grid-template-areas: "model app" "dock dock";
+}
+.modular-showcase .modular-preview > :first-child { padding-inline-start: 0; }
+.showcase-pickup {
+  grid-area: dock;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.showcase-pickup button,
+.showcase-ir-buttons button {
+  min-height: 2rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #585d67;
+  border-radius: 0.4rem;
+  background: #18181b;
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+.showcase-pickup button[aria-pressed="true"],
+.showcase-ir-buttons button[aria-pressed="true"] { border-color: #429bff; color: #89c6ff; }
+.showcase-ir-remote {
+  width: min(100%, 8rem);
+  max-height: 100%;
+  overflow: auto;
+  margin-inline: auto;
+  padding: 0.45rem;
+  border-radius: 0.75rem;
+  background: #15171a;
+  color: #fff;
+  text-align: center;
+  font-size: 0.75rem;
+}
+.showcase-ir-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.2rem;
+  margin-top: 0.35rem;
+}
+.showcase-ir-buttons svg { width: 1rem; margin: auto; }
+
+.showcase-accessories {
+  grid-area: app;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+.showcase-accessories[data-both="true"] {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 0.35rem;
+}
+.showcase-accessories .modular-app-preview { grid-area: auto; place-items: center; }
+.showcase-ir-buttons button { padding-inline: 0.1rem; }
+
+.showcase-demo-dock { grid-area: dock; min-width: 0; }
+.showcase-wiring {
+  display: block;
+  width: 100%;
+  height: clamp(3rem, 13vh, 6.25rem);
+  margin-bottom: 0.2rem;
+}
+
+.panel-view-configured {
+  grid-template-columns: minmax(0, 1fr) minmax(4rem, 17%) minmax(8.5rem, 22%);
+}
+.showcase-config {
+  display: grid;
+  align-self: start;
+  gap: 0.5rem;
+  min-width: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 0.6rem;
+  border: 1px solid #d5d7dc;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: #222732;
+  font: 500 0.72rem/1.3 system-ui, sans-serif;
+}
+.showcase-config h2 { margin: 0; font-weight: 750; }
+.showcase-config label { display: grid; gap: 0.25rem; min-width: 0; }
+.showcase-config :is(select, button, input) { width: 100%; min-width: 0; font: inherit; }
+.showcase-config :is(select, button) {
+  min-height: 2rem;
+  padding: 0.25rem;
+  border: 1px solid #aeb4bd;
+  border-radius: 0.3rem;
+  background: #f7f8fa;
+}
+.showcase-config button { cursor: pointer; }
+.showcase-config button[aria-pressed="true"] { background: #dbeaff; }
+.modular-showcase {
+  grid-template-columns: minmax(0, 1fr) minmax(8.5rem, 22%);
+  grid-template-areas: "model config" "dock config";
+}
+.modular-showcase.has-accessory {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 32%) minmax(8.5rem, 22%);
+  grid-template-areas: "model app config" "dock dock config";
+}
+.modular-showcase .showcase-config { grid-area: config; }
+@media (max-width: 600px) {
+  .panel-view-configured { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; }
+  .showcase-config {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    padding: 0.35rem;
+  }
+  .modular-showcase { grid-template-columns: minmax(0, 1fr); grid-template-areas: "model" "dock" "config"; }
+  .modular-showcase.has-accessory {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 44%);
+    grid-template-areas: "model app" "dock dock" "config config";
+  }
+  .modular-showcase, .modular-showcase.has-accessory { grid-template-rows: minmax(0, 1fr) auto auto; }
+}

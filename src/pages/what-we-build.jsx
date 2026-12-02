@@ -109,9 +109,6 @@ export default function WhatWeBuild() {
             </div>
           </section>
           <section className={"what-we-build-heading-card wwb-page-showcase"} id={"product-showcase"} aria-label={"What We Build"}>
-            <div className="background-grid-lines" aria-hidden="true">
-              {[1, 2, 3, 4, 5].map((line) => <div key={line} className="grid-line" />)}
-            </div>
             <button className={"what-we-build-slide-control"} type={"button"} aria-label={"Swipe to see products: show energy modules"} hidden>
               <span>{"Swipe to see products"}</span>
               <span className={"what-we-build-slide-arrow"} aria-hidden={"true"}>{"→"}</span>
