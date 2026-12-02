@@ -949,7 +949,13 @@ document.querySelectorAll('[data-product-view]').forEach((view) => {
             Overhead tank
           </div>
         </div>
-        <div class="water-controller-mode"><span>Auto</span><i></i><span>Manual</span></div>
+        <div class="water-controller-mode">
+          <div class="water-controller-rocker"><span>Ⅰ</span><span>○</span><span>Ⅱ</span></div>
+          <div class="water-controller-mode-labels">
+            <span>Auto Mode</span><i class="water-mode-led-auto"></i>
+            <span>Power Off</span><i class="water-mode-led-manual"></i><span>Manual Mode</span>
+          </div>
+        </div>
       </div>
       <div class="water-controller-terminals">
         <div class="water-terminal-group"><span class="water-terminal-group-name">Underground sump</span><span class="water-terminal-position"><span class="water-pin-label">C</span><span class="module-terminal"></span></span><span class="water-terminal-position"><span class="water-pin-label">BS</span><span class="module-terminal"></span></span><span class="water-terminal-position"><span class="water-pin-label">C</span><span class="module-terminal"></span></span><span class="water-terminal-position"><span class="water-pin-label">TS</span><span class="module-terminal"></span></span></div>

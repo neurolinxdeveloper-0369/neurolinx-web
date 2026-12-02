@@ -4922,7 +4922,7 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
   position: absolute;
   inset: 9% 8% 32%;
   display: grid;
-  grid-template-columns: 1fr 1.55fr 0.6fr;
+  grid-template-columns: 1fr 1.35fr 0.95fr;
   grid-template-rows: auto 1fr;
   gap: 8% 6%;
   color: #f3f3f4;
@@ -4969,14 +4969,48 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
   stroke-width: 1.2;
   pointer-events: none;
 }
-.water-controller-mode { display: grid; place-items: center; text-align: center; }
-.water-controller-mode i {
-  width: 50%;
-  aspect-ratio: 0.72;
-  border-radius: 0.15em;
-  background: linear-gradient(#585b60, #101113);
-  box-shadow: 0 0 0 1px #666;
+.what-we-build-heading-card:has(> .water-controller-slide:not([hidden])) {
+  background: #000;
 }
+.wwb-page-showcase:has(> .water-controller-slide:not([hidden])) > .background-grid-lines {
+  display: none;
+}
+.wwb-page-showcase:has(> .water-controller-slide:not([hidden])) .what-we-build-slide-control {
+  color: #fff;
+}
+.water-controller-mode {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  align-items: center;
+  gap: 0.45em;
+}
+.water-controller-rocker {
+  display: grid;
+  justify-items: center;
+  padding: 0.33em 0.2em;
+  border: 1px solid #575a5d;
+  border-radius: 0.2em;
+  background: linear-gradient(#383b40, #151619 48%, #232529);
+  box-shadow: 0 0 0 0.24em #0b0c0d, 0 0.28em 0.4em #000;
+  line-height: 1;
+}
+.water-controller-mode-labels {
+  display: grid;
+  justify-items: center;
+  gap: 0.32em;
+  text-align: center;
+  font-size: 0.73em;
+  white-space: nowrap;
+}
+.water-controller-mode-labels i {
+  width: 0.62em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--mode-led);
+  box-shadow: 0 0 0.4em var(--mode-led);
+}
+.water-mode-led-auto { --mode-led: #459dff; }
+.water-mode-led-manual { --mode-led: #bc72ff; }
 .water-controller-terminals,
 .water-controller-wire-entry {
   position: absolute;
