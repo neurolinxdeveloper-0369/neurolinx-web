@@ -116,9 +116,34 @@ export default function WhatWeBuild() {
             <div className={"what-we-build-products what-we-build-smartgang"} data-product-slide={""}>
               <iframe className={"smartgang-product-view"} src={"smartgang-8-switch-smart-control/dist/panel.html?layout=bottom"} title={"Interactive SmartGang eight-switch panel"} loading={"lazy"}></iframe>
             </div>
-            <div className={"what-we-build-products what-we-build-power-clamps"} data-product-slide={""} hidden>
-              <div className={"product-view product-view-single-phase"} data-product-view={""} aria-label={"Single-Phase Energy Module"}></div>
-              <div className={"product-view product-view-three-phase"} data-product-view={""} aria-label={"Three-Phase Energy Module"}></div>
+            <div className="what-we-build-products what-we-build-power-clamps energy-modules-showcase" data-product-slide="" hidden>
+              <div className="energy-module-stage">
+                <div className="product-view product-view-single-phase" data-product-view="" aria-label="Single-Phase Energy Module"></div>
+                <div className="product-view product-view-three-phase" data-product-view="" aria-label="Three-Phase Energy Module"></div>
+                <div className="energy-module-phone" id="energy-module-phone" hidden>
+                  <div className="energy-module-phone-frame">
+                    <div className="energy-module-phone-shell">
+                      <div className="energy-module-phone-screen">
+                        <div className="energy-module-dashboard">
+                          <div className="energy-module-dashboard-art">
+                            <img data-energy-screen="single" src="/assets/single-phase-meter-app.png" width="390" height="831"
+                              alt="Single-phase energy monitoring dashboard" loading="lazy" />
+                            <img data-energy-screen="three" src="/assets/three-phase-meter-app.svg" width="381" height="831"
+                              alt="Three-phase energy monitoring dashboard" loading="lazy" hidden />
+                          </div>
+                        </div>
+                        <div className="energy-module-phone-options" role="group" aria-label="Energy monitoring dashboard">
+                          <button type="button" data-energy-phase="single" aria-pressed="true">Single-phase</button>
+                          <button type="button" data-energy-phase="three" aria-pressed="false">Three-phase</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <button className="energy-module-pickup" type="button" data-energy-phone aria-expanded="false" aria-controls="energy-module-phone">
+                Pick up phone
+              </button>
             </div>
             <CurtainModule />
             <div className="what-we-build-products water-controller-slide" data-product-slide="" hidden>

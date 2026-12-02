@@ -879,20 +879,60 @@ if (productCard) {
   }
 }
 
+const energyPhoneToggle = document.querySelector('[data-energy-phone]');
+if (energyPhoneToggle) {
+  const phone = document.getElementById(energyPhoneToggle.getAttribute('aria-controls'));
+  const screens = [...phone.querySelectorAll('[data-energy-screen]')];
+  const phaseButtons = [...phone.querySelectorAll('[data-energy-phase]')];
+
+  energyPhoneToggle.addEventListener('click', () => {
+    const pickedUp = phone.hidden;
+    phone.hidden = !pickedUp;
+    energyPhoneToggle.setAttribute('aria-expanded', String(pickedUp));
+    energyPhoneToggle.textContent = pickedUp ? 'Put down phone' : 'Pick up phone';
+  });
+
+  phaseButtons.forEach((button) => button.addEventListener('click', () => {
+    const phase = button.dataset.energyPhase;
+    screens.forEach((screen) => { screen.hidden = screen.dataset.energyScreen !== phase; });
+    phaseButtons.forEach((control) => control.setAttribute('aria-pressed', String(control === button)));
+  }));
+}
+
 document.querySelectorAll('[data-curtain-module]').forEach((module) => {
-  const model = module.querySelector('[data-curtain-model]');
-  const syncModel = () => module.classList.toggle('is-retrofit', model.value === 'retrofit');
-  model.addEventListener('change', syncModel);
-  syncModel();
-  const opening = module.querySelector('[data-curtain-opening]');
-  const syncOpening = () => module.classList.toggle('is-split', opening.value === 'split');
-  opening.addEventListener('change', syncOpening);
-  syncOpening();
+  const bindSetting = (selector, className, selectedValue) => {
+    const controls = [...module.querySelectorAll(selector)];
+    const update = (value) => {
+      controls.forEach((control) => { control.value = value; });
+      module.classList.toggle(className, value === selectedValue);
+    };
+    controls.forEach((control) => control.addEventListener('change', () => update(control.value)));
+    update(controls[0].value);
+  };
+  bindSetting('[data-curtain-model]', 'is-retrofit', 'retrofit');
+  bindSetting('[data-curtain-opening]', 'is-split', 'split');
   const buttons = [...module.querySelectorAll('[data-curtain-action]')];
   buttons.forEach((button) => {
     button.addEventListener('click', () => {
       module.classList.toggle('is-open', button.dataset.curtainAction === 'open');
-      buttons.forEach((control) => control.setAttribute('aria-pressed', String(control === button)));
+      buttons.forEach((control) => control.setAttribute('aria-pressed', String(control.dataset.curtainAction === button.dataset.curtainAction)));
+    });
+  });
+  const accessories = [...module.querySelectorAll('[data-curtain-accessory]')].map((button) => ({
+    button,
+    device: document.getElementById(button.getAttribute('aria-controls')),
+  }));
+  const mainControls = module.querySelector('[data-curtain-main-controls]');
+  accessories.forEach(({ button, device }) => {
+    button.addEventListener('click', () => {
+      const pickedUp = device.hidden;
+      mainControls.hidden = pickedUp;
+      accessories.forEach(({ button: control, device: accessory }) => {
+        const active = pickedUp && control === button;
+        accessory.hidden = !active;
+        control.setAttribute('aria-expanded', String(active));
+        control.textContent = (active ? 'Put down ' : 'Pick up ') + control.dataset.curtainAccessory;
+      });
     });
   });
 });

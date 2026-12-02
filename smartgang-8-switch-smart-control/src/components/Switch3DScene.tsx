@@ -294,12 +294,13 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
     const boxMesh = new THREE.Mesh(new THREE.BoxGeometry(4.7, 2.5, 0.4), boxMat);
     boxMesh.position.z = iconsOnly ? -0.75 : -0.5;
     wallGroup.add(boxMesh);
+    const outputLabels = gangsRef.current.map((_, index) => `L${index + 1}`);
     const assembledBox = closedHousing ? new THREE.Group() : null;
     if (assembledBox) {
       rootAssembly.add(assembledBox);
       const banks = [
-        { left: -1.72, pitch: 0.21, labels: ['L', 'N'] },
-        { left: -0.93, pitch: 0.29, labels: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8'] },
+        { left: -1.72, pitch: 0.21, labels: ['L', 'N'], input: true },
+        { left: -0.93, pitch: Math.min(0.29, 2.85 / outputLabels.length), labels: outputLabels, input: false },
       ];
       const plastic = new THREE.MeshStandardMaterial({ color: 0x45823c, roughness: 0.64 });
       const screw = new THREE.MeshStandardMaterial({ color: 0xc3c9cf, metalness: 0.65, roughness: 0.38 });
@@ -356,7 +357,7 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
           port.rotation.y = Math.PI;
           port.position.set(x, -0.825, -0.643);
           assembledBox.add(port);
-          if (bank.labels.length === 2) {
+          if (bank.input) {
             const neutral = index === 1;
             addWire(neutral ? blackWire : redWire, [
               [x, -0.825, -0.64],
@@ -442,10 +443,11 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
       }
 
       block(4.27, 1.51, 0.045, 0, 0, 0, green);
-      block(2.7, 0.32, 0.17, -0.11, -0.49, 0.108, terminal);
-      for (let index = 0; index < 8; index++) {
-        const x = -1.29 + index * 0.335;
-        block(0.27, 0.46, 0.145, x, 0.01, 0.095, black);
+      const outputPitch = Math.min(0.335, 2.7 / outputLabels.length);
+      block(outputPitch * outputLabels.length, 0.32, 0.17, -0.11, -0.49, 0.108, terminal);
+      for (let index = 0; index < outputLabels.length; index++) {
+        const x = -0.11 + (index + 0.5 - outputLabels.length / 2) * outputPitch;
+        block(outputPitch * 0.8, 0.46, 0.145, x, 0.01, 0.095, black);
         cylinder(0.065, 0.012, x, -0.49, 0.198, metal);
         block(0.09, 0.014, 0.004, x, -0.49, 0.206, black);
         block(0.011, 0.16, 0.002, x, 0.31, 0.024, ink);
@@ -492,6 +494,8 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
     faceplateGroup.add(bezelMesh);
 
     const stackedFaceplates = iconsOnly && gangsRef.current.length === 16;
+    const nonReflectivePlate = closedHousing ? new THREE.MeshBasicMaterial({ color: 0x14171d, toneMapped: false }) : null;
+    const faceplates: THREE.Mesh[] = [];
     const plateHeight = stackedFaceplates ? (FACEPLATE_HEIGHT - STACKED_PANEL_GAP) / 2 : FACEPLATE_HEIGHT;
     const plateGeometry = new THREE.BoxGeometry(FACEPLATE_WIDTH, plateHeight, 0.08);
     const plateOffset = (plateHeight + STACKED_PANEL_GAP) / 2;
@@ -500,6 +504,7 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
       plate.position.set(0, y, 0.09);
       plate.castShadow = !isHeadless;
       faceplateGroup.add(plate);
+      faceplates.push(plate);
     }
     if (stackedFaceplates) {
       const seamCover = new THREE.Mesh(
@@ -823,6 +828,8 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
       const exp = explodedRef.current;
       if (assembledBox) {
         const closed = exp <= 0.001;
+        const faceMaterial = finishRef.current === 'obsidian' && nonReflectivePlate ? nonReflectivePlate : plateMat;
+        for (const plate of faceplates) plate.material = faceMaterial;
         assembledBox.visible = closed;
         boxMesh.visible = !closed;
         pcbGroup.visible = !closed;
@@ -914,6 +921,8 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
       });
 
       brushedTex.dispose();
+      nonReflectivePlate?.dispose();
+      plateMat.dispose();
       wallTex.dispose();
       pcbTex.dispose();
       renderer.dispose();

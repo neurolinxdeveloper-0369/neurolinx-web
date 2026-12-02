@@ -489,6 +489,9 @@
   grid-template-areas: "model app" "dock dock";
 }
 .modular-showcase .modular-preview > :first-child { padding-inline-start: 0; }
+.modular-showcase :is(.modular-preview > :first-child, .showcase-demo-dock) {
+  padding-inline-end: min(25vw, 16rem);
+}
 .showcase-pickup {
   grid-area: dock;
   display: flex;

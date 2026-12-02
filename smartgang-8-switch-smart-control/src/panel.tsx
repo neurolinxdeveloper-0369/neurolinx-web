@@ -55,6 +55,7 @@ function SmartGangPanel() {
   const activeCount = visibleGangs.filter((gang) => gang.isOn).length;
   const [finish, setFinish] = useState<SwitchFinish>('obsidian');
   const [explodedFactor, setExplodedFactor] = useState(0);
+  const [showLayerSeparation, setShowLayerSeparation] = useState(false);
   const [cameraPreset, setCameraPreset] = useState<'front' | 'isometric' | 'side' | 'macro'>('isometric');
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [resetVersion, setResetVersion] = useState(0);
@@ -115,10 +116,21 @@ function SmartGangPanel() {
         </select>
       </label>
       <output aria-label="Module dimensions">{dimensions.join(' × ')} mm</output>
-      <button type="button" aria-pressed={view === '3D' && explodedFactor > 0} onClick={() => {
-        setExplodedFactor(view === '3D' && explodedFactor > 0 ? 0 : 1);
+      <button type="button" aria-pressed={view === '3D' && showLayerSeparation} onClick={() => {
+        setExplodedFactor(0);
+        setCameraPreset('isometric');
+        setShowLayerSeparation(true);
         setView('3D');
       }}>Exploded view</button>
+      {view === '3D' && showLayerSeparation && (
+        <label>
+          Layer Separation
+          <input type="range" min="0" max="100" value={Math.round(explodedFactor * 100)}
+            aria-valuetext={`${Math.round(explodedFactor * 100)}%`}
+            onChange={(event) => setExplodedFactor(Number(event.target.value) / 100)} />
+          <output>{Math.round(explodedFactor * 100)}%</output>
+        </label>
+      )}
       <label>
         Choose faceplate image
         <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => {
@@ -150,6 +162,8 @@ function SmartGangPanel() {
     const columns = switchCount <= 4 ? 2 : 4;
     const rows = Math.ceil(switchCount / columns);
     const iconSize = Math.min(26, drawingWidth / columns * 0.5, drawingHeight / rows * 0.56);
+    const outputLabels = visibleGangs.map((_, index) => `L${index + 1}`);
+    const sideOutputWidth = switchCount === 16 ? 113 : 76;
 
     return (
       <main className="panel-view-layout panel-view-configured">
@@ -197,19 +211,19 @@ function SmartGangPanel() {
             <rect x={left + drawingWidth * 0.08} y="119" width={drawingWidth * 0.84} height="26" rx="2" fill="#131417" stroke="#34363c" />
           </svg>
         ) : view === 'Left View' ? (
-          <svg className="panel-orthographic" viewBox="0 0 400 260" role="img" aria-label="Left view showing PH and N input terminals and L1 through L8 output terminals">
+          <svg className="panel-orthographic" viewBox="0 0 400 260" role="img" aria-label={`Left view with PH and N inputs and ${switchCount} outputs, L1 through L${switchCount}`}>
             <g transform={'translate(' + (200 - drawingWidth / 331 * 212.5) + ' 0) scale(' + drawingWidth / 331 + ' 1)'}>
             <path d="M47 151 362 151 378 169 64 169Z" fill="#242424" stroke="#555555" />
             <path d="M64 169H378V179H64Q62 179 60 177L47 159V151Z" fill="#101010" stroke="#383838" />
             <path d="M82 96 325 96 349 113H104Z" fill="#303030" stroke="#565656" />
             <path d="M82 96 104 113V164L82 147Z" fill="#151515" stroke="#3b3b3b" />
             <path d="M104 113H349V164H104Z" fill="#1c1c1c" stroke="#484848" />
-            <path d="M118 104H144L151 109H125ZM203 104H275L283 109H210Z" fill="#090909" />
+            <path d={`M118 104H144L151 109H125ZM203 104h${sideOutputWidth - 4}l8 5H210Z`} fill="#090909" />
             <rect x="132" y="120" width="25" height="22" rx="1" fill="#050505" stroke="#464646" />
-            <rect x="213" y="120" width="76" height="22" rx="1" fill="#050505" stroke="#464646" />
+            <rect x="213" y="120" width={sideOutputWidth} height="22" rx="1" fill="#050505" stroke="#464646" />
               {[
                 { x: 132, width: 25, labels: ['PH', 'N'] },
-                { x: 213, width: 76, labels: Array.from({ length: 8 }, (_, index) => 'L' + (index + 1)) },
+                { x: 213, width: sideOutputWidth, labels: outputLabels },
               ].map(({ x, width, labels }) => labels.map((label, index) => {
                 const pitch = (width - 2) / labels.length;
                 const center = x + 1 + (index + 0.5) * pitch;
@@ -219,7 +233,7 @@ function SmartGangPanel() {
                     <circle cx={center} cy="128" r="2.6" fill="#c0c7cb" stroke="#535b60" strokeWidth="0.45" />
                     <path d={'M' + (center - 1.5) + ' 129.5l3-3'} stroke="#333940" strokeWidth="0.75" />
                     <rect x={center - 1.8} y="133" width="3.6" height="3.4" rx="0.6" fill="#111710" />
-                    <text x={center} y="148" fill="#f2f3f4" fontSize="5.3" fontWeight="700" textAnchor="middle">{label}</text>
+                    <text x={center} y="148" fill="#f2f3f4" fontSize={Math.min(5.3, pitch / 2)} fontWeight="700" textAnchor="middle">{label}</text>
                   </g>
                 );
               }))}
@@ -232,7 +246,7 @@ function SmartGangPanel() {
             </g>
           </svg>
         ) : (
-          <svg className="panel-orthographic" viewBox="0 0 400 260" role="img" aria-label="Bottom view with PH and N input screw terminals and L1 through L8 output screw terminals">
+          <svg className="panel-orthographic" viewBox="0 0 400 260" role="img" aria-label={`Bottom view with PH and N inputs and ${switchCount} screw terminals, L1 through L${switchCount}`}>
             <rect x={left} y={top} width={drawingWidth} height={drawingHeight} rx="8" fill="#101010" stroke="#3e3e3e" />
             <svg x={200 - minWidth * scale * 0.45} y={130 - minHeight * scale * 0.46}
               width={minWidth * scale * 0.9} height={minHeight * scale * 0.92} viewBox="0 0 320 108" preserveAspectRatio="none">
@@ -241,9 +255,9 @@ function SmartGangPanel() {
               <path d="M22 92H298M22 92V15" fill="none" stroke="#151515" />
               {[
                 { x: 45, labels: ['PH', 'N'] },
-                { x: 104, labels: Array.from({ length: 8 }, (_, index) => 'L' + (index + 1)) },
+                { x: 104, labels: outputLabels },
               ].map(({ x, labels }) => (
-                <g key={x} transform={'translate(' + x + ' 0)'}>
+                <g key={x} transform={`translate(${x} 0) scale(${Math.min(1, 192 / (labels.length * 21 + 4))} 1)`}>
                   <rect x="-2" y="31" width={labels.length * 21 + 4} height="33" rx="2" fill="#101210" stroke="#545754" />
                   {labels.map((label, index) => (
                     <g key={label} transform={'translate(' + index * 21 + ' 0)'}>
@@ -306,7 +320,7 @@ function SmartGangPanel() {
             onToggleGang={toggleGang}
             finish={finish}
             explodedFactor={explodedFactor}
-            cameraPreset={bottomDock ? 'front' : cameraPreset}
+            cameraPreset={bottomDock && explodedFactor === 0 ? 'front' : cameraPreset}
             soundEnabled={soundEnabled}
             transparentBackdrop
             iconsOnly
@@ -320,7 +334,12 @@ function SmartGangPanel() {
             faceplateScale={bottomDock ? [width / minWidth, height / minHeight] : undefined}
             closedHousing={bottomDock}
           />
-          {bottomDock && <button className="panel-return-to-2d" type="button" onClick={() => { setPhonePickedUp(false); setRemotePickedUp(false); setView('Front View'); }}>Back to 2D</button>}
+          {bottomDock && <button className="panel-return-to-2d" type="button" onClick={() => {
+            setPhonePickedUp(false);
+            setRemotePickedUp(false);
+            setShowLayerSeparation(false);
+            setView('Front View');
+          }}>Back to 2D</button>}
         </div>
       </div>
       {bottomDock && hasAccessory && (

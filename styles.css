@@ -1659,6 +1659,149 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
   --depth: calc(var(--model-width) * 25 / var(--module-width-mm, 60));
 }
 
+.what-we-build-products.energy-modules-showcase {
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+}
+
+.energy-modules-showcase .product-model {
+  --model-width: min(68cqw, calc(63cqh * var(--ratio)));
+}
+
+.energy-module-stage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.25rem, 1vw, 1rem);
+  min-height: 0;
+}
+
+.energy-module-stage:has(.energy-module-phone:not([hidden])) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.65fr) minmax(0, 1fr);
+}
+
+.energy-module-stage:has(.energy-module-phone:not([hidden])) .product-view-three-phase {
+  grid-area: 1 / 3;
+}
+
+.energy-module-phone {
+  display: grid;
+  grid-area: 1 / 2;
+  grid-template-rows: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.35rem;
+  min-height: 0;
+}
+
+.energy-module-phone-frame {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+}
+
+.energy-module-phone-shell {
+  --phone-ratio: 0.43;
+  --phone-bezel: min(3cqw, 1.25cqh, 0.45rem);
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  width: min(100cqw, calc(100cqh * var(--phone-ratio)));
+  aspect-ratio: var(--phone-ratio);
+  padding: calc(2 * var(--phone-bezel)) var(--phone-bezel) var(--phone-bezel);
+  border: 1px solid #61636a;
+  border-radius: min(11cqw, 5cqh, 1.35rem);
+  background: #17181c;
+}
+
+.energy-module-phone-shell::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--phone-bezel) * 0.55);
+  left: 50%;
+  width: var(--phone-bezel);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #545660;
+}
+
+.energy-module-phone-screen {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: min(8cqw, 3.6cqh, 0.95rem);
+  background: #e8f3f7;
+}
+
+.energy-module-dashboard {
+  container-type: size;
+  display: grid;
+  place-items: start center;
+  min-height: 0;
+}
+
+.energy-module-dashboard-art {
+  width: min(100cqw, calc(100cqh * 381 / 831));
+  aspect-ratio: 381 / 831;
+  overflow: hidden;
+}
+
+.energy-module-dashboard-art img {
+  width: 100%;
+  height: 100%;
+}
+
+/* The single-phase capture includes nine pixels from outside the app screen. */
+.energy-module-dashboard-art img[data-energy-screen="single"] {
+  width: calc(100% * 390 / 381);
+}
+
+.energy-module-phone[hidden],
+.energy-module-phone-frame img[hidden] {
+  display: none;
+}
+
+.energy-module-phone-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0.2rem;
+  background: #dbe9ef;
+}
+
+.energy-module-pickup,
+.energy-module-phone-options button {
+  padding: 0.35rem 0.55rem;
+  border: 1px solid #74747a;
+  border-radius: 0.45rem;
+  background: #fff;
+  color: #171717;
+  font: 600 0.72rem var(--font-sans);
+  cursor: pointer;
+}
+
+.energy-module-pickup {
+  justify-self: center;
+  min-height: 2.5rem;
+}
+
+.energy-module-phone-options button[aria-pressed="true"] {
+  background: #171717;
+  color: #fff;
+}
+
+.energy-module-phone-options button {
+  min-width: 0;
+  padding: 0.25em 0.15em;
+  font-size: clamp(0.46rem, 7cqw, 0.66rem);
+  overflow-wrap: anywhere;
+}
+
 .product-view-three-phase {
   --ratio: 1.25;
   --module-width-mm: 75;
@@ -4788,18 +4931,22 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
 #home #heroLayout .hero-left { position: relative; z-index: 1; }
 
 .what-we-build-products.curtain-module {
-  grid-template-columns: minmax(0, 1fr) auto;
+  container-type: size;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(9rem, 12rem);
+  grid-template-areas: "scene controls" "pickup controls";
   align-items: center;
-  gap: clamp(0.75rem, 3vw, 2rem);
+  gap: 0.5rem clamp(0.75rem, 3vw, 2rem);
   padding: clamp(0.75rem, 3vw, 2rem);
 }
 
 .curtain-scene {
+  grid-area: scene;
   position: relative;
   isolation: isolate;
-  width: 100%;
-  height: min(100%, 25rem);
-  min-height: 8rem;
+  justify-self: center;
+  width: 90%;
+  height: min(100%, 22rem);
+  min-height: 6rem;
   overflow: hidden;
   border-radius: 0.75rem;
   background: #b0aaa1;
@@ -4863,11 +5010,26 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
 
 .curtain-panel {
   align-self: center;
+  max-height: 100%;
+  overflow: auto;
   padding: 0.7rem;
   border: 1px solid #55555a;
   border-radius: 0.65rem;
   background: linear-gradient(150deg, #29292d, #111114);
   color: #fff;
+}
+
+.curtain-control-stack {
+  grid-area: controls;
+  display: grid;
+  min-height: 0;
+  max-height: 100%;
+  align-self: center;
+  overflow: auto;
+}
+
+.curtain-control-stack:has(.curtain-phone:not([hidden])) {
+  overflow: visible;
 }
 .curtain-panel h3 { margin: 0 0 0.5rem; font-size: 0.86rem; }
 .curtain-touch-controls { display: flex; gap: 0.35rem; }
@@ -4888,12 +5050,127 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
 }
 .curtain-touch-controls button:focus-visible { outline: 2px solid #88cfff; outline-offset: 2px; }
 
+.curtain-accessory-toggles {
+  grid-area: pickup;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.curtain-accessory-toggles button,
+.curtain-accessory-actions button {
+  min-height: 2rem;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid #717178;
+  border-radius: 0.35rem;
+  background: #fff;
+  color: #171717;
+  font: 600 0.72rem var(--font-sans);
+  cursor: pointer;
+}
+
+.curtain-remote {
+  padding: 0.45rem;
+  border: 2px solid #666870;
+  border-radius: 0.7rem;
+  text-align: center;
+  font-size: 0.72rem;
+}
+
+.curtain-phone {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 9rem, calc((100cqh - 0.25rem) * 0.49));
+  aspect-ratio: 0.49;
+  padding: 0.22rem;
+  border: 1px solid #909197;
+  border-radius: 1.45rem;
+  background: #111214;
+  box-shadow: 0 0 0 1px #27282b;
+}
+
+.curtain-phone-screen {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  padding: 0.4rem 0.45rem 1rem;
+  overflow: hidden;
+  border-radius: 1.18rem;
+  background: #e8f3f7;
+  color: #171717;
+  font-size: 0.72rem;
+}
+
+.curtain-phone-screen::before,
+.curtain-phone-screen::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #111214;
+}
+
+.curtain-phone-screen::before {
+  top: 0.33rem;
+  width: 31%;
+  height: 0.52rem;
+}
+
+.curtain-phone-screen::after {
+  bottom: 0.28rem;
+  width: 34%;
+  height: 0.17rem;
+}
+
+.curtain-phone-status {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 0.1rem;
+  font-size: 0.57rem;
+  font-weight: 750;
+}
+
+.curtain-phone-content {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.curtain-phone-content > strong {
+  display: block;
+  margin-block: 0.42rem;
+  font-size: 0.88rem;
+}
+
+.curtain-phone .curtain-model-picker {
+  margin-bottom: 0.35rem;
+  font-size: 0.67rem;
+}
+
+.curtain-phone .curtain-model-picker select {
+  min-height: 1.85rem;
+  width: 100%;
+  background: #fff;
+  color: #171717;
+}
+
+.curtain-remote { background: #17181d; color: #fff; }
+.curtain-accessory-actions { display: grid; gap: 0.25rem; margin-top: 0.35rem; }
+.curtain-accessory-actions button[aria-pressed="true"] { background: #153a53; color: #fff; }
+
 @media (max-width: 600px) {
   .what-we-build-products.curtain-module {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, auto);
+    grid-template-areas: "scene" "pickup" "controls";
     justify-items: center;
   }
+
+  .curtain-control-stack { width: min(100%, 12rem); max-height: 46vh; }
+  .curtain-phone { width: min(100%, 9rem, calc(53cqh * 0.49)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .curtain-fabric { transition: none; }
