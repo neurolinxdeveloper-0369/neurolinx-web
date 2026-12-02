@@ -813,24 +813,61 @@ document.addEventListener('DOMContentLoaded', () => {
 
 const solutionCarousel = document.querySelector('.solution-product-carousel');
 if (solutionCarousel) {
-  const controlsGroup = solutionCarousel.querySelector('.solution-product-dots');
-  const controls = Array.from(controlsGroup.querySelectorAll('button[aria-controls]'));
+  const dots = solutionCarousel.querySelector('.solution-product-dots');
+  const controls = Array.from(dots.querySelectorAll('button[aria-controls]'));
   const slides = controls.map((button) => document.getElementById(button.getAttribute('aria-controls')));
-  controlsGroup.hidden = false;
-  controls.forEach((button, index) => button.addEventListener('click', () => {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const slideDelay = 4000;
+  let activeIndex = 0;
+  let visible = false;
+  let timer;
+
+  const showSolution = (index) => {
+    activeIndex = index;
     slides.forEach((slide, slideIndex) => {
       const active = slideIndex === index;
       slide.hidden = !active;
       if (active) controls[slideIndex].setAttribute('aria-current', 'true');
       else controls[slideIndex].removeAttribute('aria-current');
     });
+  };
+
+  const scheduleSolution = () => {
+    window.clearTimeout(timer);
+    if (reducedMotion.matches || !visible || document.hidden || solutionCarousel.matches(':hover, :focus-within')) return;
+    timer = window.setTimeout(() => {
+      showSolution((activeIndex + 1) % slides.length);
+      scheduleSolution();
+    }, slideDelay);
+  };
+
+  dots.hidden = false;
+  controls.forEach((button, index) => button.addEventListener('click', () => {
+    showSolution(index);
+    scheduleSolution();
   }));
+  reducedMotion.addEventListener('change', scheduleSolution);
+  document.addEventListener('visibilitychange', scheduleSolution);
+  ['pointerenter', 'pointerleave', 'focusin'].forEach((event) => solutionCarousel.addEventListener(event, scheduleSolution));
+  solutionCarousel.addEventListener('focusout', () => window.setTimeout(scheduleSolution, 0));
+  const solutionObserver = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    scheduleSolution();
+  });
+  solutionObserver.observe(solutionCarousel);
 }
 
 const productCard = document.querySelector('.what-we-build-heading-card');
 if (productCard) {
   const [touchPanels, powerClamps] = productCard.querySelectorAll('[data-product-slide]');
   const slideControl = productCard.querySelector('.what-we-build-slide-control');
+  if (productCard.classList.contains('wwb-page-showcase')) {
+    const panelFrame = touchPanels.querySelector('iframe');
+    window.addEventListener('message', (event) => {
+      if (event.origin !== location.origin || event.source !== panelFrame.contentWindow || event.data?.type !== 'smartgang-view') return;
+      productCard.classList.toggle('is-3d-view', event.data.is3D === true);
+    });
+  }
 
   if (touchPanels && powerClamps && slideControl) {
     const arrow = slideControl.querySelector('.what-we-build-slide-arrow');

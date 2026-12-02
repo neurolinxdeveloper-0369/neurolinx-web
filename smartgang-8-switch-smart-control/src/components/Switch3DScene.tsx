@@ -37,6 +37,7 @@ interface Switch3DSceneProps {
   faceplateOverlay?: FaceplateOverlay;
   assemblyScale?: readonly [number, number, number];
   faceplateScale?: readonly [number, number];
+  closedHousing?: boolean;
   zoom?: number;
 }
 
@@ -77,6 +78,7 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
   faceplateOverlay = 'none',
   assemblyScale,
   faceplateScale,
+  closedHousing = false,
   zoom = 1,
 }) => {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -288,6 +290,14 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
     const boxMesh = new THREE.Mesh(new THREE.BoxGeometry(4.7, 2.5, 0.4), boxMat);
     boxMesh.position.z = iconsOnly ? -0.75 : -0.5;
     wallGroup.add(boxMesh);
+    const assembledBox = closedHousing ? new THREE.Mesh(
+      new THREE.BoxGeometry(4.15, 2.01, 0.72),
+      boxMat,
+    ) : null;
+    if (assembledBox) {
+      assembledBox.position.z = -0.34;
+      rootAssembly.add(assembledBox);
+    }
 
     // Soft Radial Contact Shadow plane directly behind faceplate
     const shadowCanvas = document.createElement('canvas');
@@ -728,6 +738,13 @@ export const Switch3DScene: React.FC<Switch3DSceneProps> = ({
 
       // Exploded View kinematics
       const exp = explodedRef.current;
+      if (assembledBox) {
+        const closed = exp <= 0.001;
+        assembledBox.visible = closed;
+        boxMesh.visible = !closed;
+        pcbGroup.visible = !closed;
+        if (rearBoard) rearBoard.visible = !closed;
+      }
       const layers = layerGroupsRef.current;
       if (layers) {
         // Smoothly offset layers along Z axis based on explodedFactor

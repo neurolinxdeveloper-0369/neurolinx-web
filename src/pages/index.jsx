@@ -402,6 +402,9 @@ export default function Index() {
             </header>
             <ul className={"home-work-grid"}>
               <li>
+                <img className="home-work-project-image" src="/assets/fogpass-gps-control-panel.png"
+                  alt="FogPass railway GPS control panel with a blue display and silver mounting bracket"
+                  width="1448" height="1086" loading="lazy" decoding="async" />
                 <span>{"Railway electronics"}</span>
                 <h3>{"Fog PASS 2.0 & 3.0"}</h3>
                 <p>{"Developed two versions of Fog PASS for railway operations in fog and low visibility."}</p>
