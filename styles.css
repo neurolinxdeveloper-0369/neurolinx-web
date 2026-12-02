@@ -2747,14 +2747,21 @@ body:has(.experience-dialog[open]) { overflow: hidden; }
   border-radius: 0.65rem;
   background: #edeae5 var(--work-image) center / cover no-repeat;
 }
-.home-work-project-image {
-  display: block;
-  width: 100%;
-  height: auto;
+.home-work-project-images {
+  display: grid;
+  grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
   aspect-ratio: 2.65;
   margin-bottom: 1rem;
   border-radius: 0.65rem;
   background: #edeae5;
+  overflow: hidden;
+}
+
+.home-work-project-images img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 .home-work-grid li:nth-child(2) { --work-image: url('assets/rms-laptop-photo.jpg'); }

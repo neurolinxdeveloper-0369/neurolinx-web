@@ -402,9 +402,14 @@ export default function Index() {
             </header>
             <ul className={"home-work-grid"}>
               <li>
-                <img className="home-work-project-image" src="/assets/fogpass-gps-control-panel.png"
-                  alt="FogPass railway GPS control panel with a blue display and silver mounting bracket"
-                  width="1448" height="1086" loading="lazy" decoding="async" />
+                <div className="home-work-project-images">
+                  <img src="/assets/fogpass-gps-control-panel.png"
+                    alt="FogPass railway GPS control panel with a blue display and silver mounting bracket"
+                    width="1448" height="1086" loading="lazy" decoding="async" />
+                  <img src="/assets/fogpass-route-display.png"
+                    alt="Neurolinx FogPass tablet dashboard showing railway signals and distances"
+                    width="1672" height="941" loading="lazy" decoding="async" />
+                </div>
                 <span>{"Railway electronics"}</span>
                 <h3>{"Fog PASS 2.0 & 3.0"}</h3>
                 <p>{"Developed two versions of Fog PASS for railway operations in fog and low visibility."}</p>
