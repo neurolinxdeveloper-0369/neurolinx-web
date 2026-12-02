@@ -1,4 +1,5 @@
-import { copyFileSync, cpSync, mkdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import Home from './pages/index.jsx';
 import WhatWeBuild from './pages/what-we-build.jsx';
@@ -15,8 +16,20 @@ const pages = [
 ];
 
 mkdirSync('dist', { recursive: true });
+const versionedAssets = ['styles.css', 'script.js', 'what-we-build-data.js', 'site-sections-data.js'];
+const assetUrls = new Map(versionedAssets.map((file) => {
+  const content = readFileSync(file);
+  const revision = createHash('sha256').update(content).digest('hex').slice(0, 12);
+  const versioned = file.replace(/\.(css|js)$/, `.${revision}.$1`);
+  writeFileSync(`dist/${versioned}`, content);
+  return [file, versioned];
+}));
+
 for (const [name, Page] of pages) {
-  const document = renderToStaticMarkup(<Page />);
+  const document = renderToStaticMarkup(<Page />).replace(
+    /\b(href|src)="([^"]+)"/g,
+    (attribute, name, url) => assetUrls.has(url) ? `${name}="${assetUrls.get(url)}"` : attribute,
+  );
   writeFileSync(`dist/${name}.html`, document.startsWith('<!DOCTYPE') ? document : `<!doctype html>${document}`);
 }
 
