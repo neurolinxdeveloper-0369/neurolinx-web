@@ -34,7 +34,9 @@ const DEFAULT_SHOWCASE_ZOOM = 60;
 const PANEL_VIEWS = ['Top View', 'Side View', 'Bottom View', '3D'] as const;
 
 function SmartGangPanel() {
-  const bottomDock = new URLSearchParams(window.location.search).get('layout') === 'bottom';
+  const layout = new URLSearchParams(window.location.search).get('layout');
+  const bottomDock = layout === 'bottom';
+  const previewOnly = layout === 'preview';
   const [view, setView] = useState<(typeof PANEL_VIEWS)[number]>('Top View');
   const [gangs, setGangs] = useState(() => bottomDock ? [...INITIAL_GANGS, ...INITIAL_GANGS].map((gang, index) => {
     const { name, icon } = APP_SWITCHES[index % APP_SWITCHES.length];
@@ -57,7 +59,7 @@ function SmartGangPanel() {
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [resetVersion, setResetVersion] = useState(0);
   const [zoomPercent, setZoomPercent] = useState(DEFAULT_SHOWCASE_ZOOM);
-  const [controlsCollapsed, setControlsCollapsed] = useState(() => bottomDock || window.innerWidth < 460);
+  const [controlsCollapsed, setControlsCollapsed] = useState(() => bottomDock || previewOnly || window.innerWidth < 460);
   const [artwork, setArtwork] = useState<{ image: HTMLImageElement; name: string } | null>(null);
   const [artworkError, setArtworkError] = useState('');
   const [faceplateOverlay, setFaceplateOverlay] = useState<FaceplateOverlay>('dark');
@@ -247,7 +249,7 @@ function SmartGangPanel() {
           </div>
         )}
       </div>
-      <div className={bottomDock
+      {!previewOnly && <div className={bottomDock
         ? 'bottom-control-dock'
         : controlsCollapsed
         ? 'absolute top-1 right-1 z-40'
@@ -361,7 +363,7 @@ function SmartGangPanel() {
             <span role="status" className="min-w-0 truncate text-slate-300">{artworkError || artwork?.name}</span>
           </div>
         </ControlDock3D>
-      </div>
+      </div>}
     </main>
   );
 }

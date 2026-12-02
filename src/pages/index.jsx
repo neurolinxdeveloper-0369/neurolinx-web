@@ -1,3 +1,5 @@
+import CurtainModule from '../CurtainModule.jsx';
+
 export default function Index() {
   return (
     <html lang={"en"}>
@@ -186,34 +188,25 @@ export default function Index() {
                     <span className={"badge-dot"} aria-hidden={"true"}></span>
                     <span className={"badge-text"}>{"What We Build"}</span>
                   </h2>
-                  <a href={"/what-we-build#product-showcase"} className={"btn-dark-pill btn-about-cta what-we-build-explore"}>
-                    <span className={"btn-text-roll"}>
-                      <span className={"roll-text primary"}>{"Explore More"}</span>
-                      <span className={"roll-text secondary"} aria-hidden={"true"}>{"Explore More"}</span>
-                    </span>
-                    <span className={"btn-red-arrow"} aria-hidden={"true"}>
-                      <span className={"arrow-icon-roll"}>
-                        <svg className={"arrow-svg primary"} width={"20"} height={"20"} viewBox={"0 0 24 24"} fill={"none"} stroke={"currentColor"} strokeWidth={"2.5"} strokeLinecap={"round"} strokeLinejoin={"round"}>
-                          <path d={"M5 12h14m-7-7 7 7-7 7"}></path>
-                        </svg>
-                        <svg className={"arrow-svg secondary"} width={"20"} height={"20"} viewBox={"0 0 24 24"} fill={"none"} stroke={"currentColor"} strokeWidth={"2.5"} strokeLinecap={"round"} strokeLinejoin={"round"}>
-                          <path d={"M5 12h14m-7-7 7 7-7 7"}></path>
-                        </svg>
-                      </span>
-                    </span>
-                  </a>
                 </div>
                 <div className={"what-we-build-products what-we-build-smartgang"} data-product-slide={""}>
-                  <iframe className={"smartgang-product-view"} src={"smartgang-8-switch-smart-control/dist/panel.html"} title={"Interactive SmartGang eight-switch panel"} loading={"lazy"}></iframe>
+                  <iframe className={"smartgang-product-view"} src={"smartgang-8-switch-smart-control/dist/panel.html?layout=preview"} title={"Interactive SmartGang eight-switch panel"} loading={"lazy"}></iframe>
                 </div>
                 <div className={"what-we-build-products what-we-build-power-clamps"} data-product-slide={""} hidden>
-                  <div className={"product-view product-view-single-phase"} data-product-view={""} aria-label={"Single-phase power clamp"}></div>
-                  <div className={"product-view product-view-three-phase"} data-product-view={""} aria-label={"Three-phase power clamp"}></div>
+                  <div className={"product-view product-view-single-phase"} data-product-view={""} aria-label={"Single-Phase Energy Module"}></div>
+                  <div className={"product-view product-view-three-phase"} data-product-view={""} aria-label={"Three-Phase Energy Module"}></div>
                 </div>
-                <button className={"what-we-build-slide-control"} type={"button"} aria-label={"Swipe to see products: show power clamps"} hidden>
-                  <span>{"Swipe to see products"}</span>
-                  <span className={"what-we-build-slide-arrow"} aria-hidden={"true"}>{"→"}</span>
-                </button>
+                <CurtainModule />
+                <div className="what-we-build-products water-controller-slide" data-product-slide="" hidden>
+                  <div className="product-view product-view-water" data-product-view="" aria-label="Water Level Controller"></div>
+                </div>
+                <div className="home-showcase-actions">
+                  <a href="/what-we-build#product-showcase">Explore More <span aria-hidden="true">→</span></a>
+                  <button className={"what-we-build-slide-control"} type={"button"} aria-label={"Swipe to see products: show energy modules"} hidden>
+                    <span>{"Swipe to see products"}</span>
+                    <span className={"what-we-build-slide-arrow"} aria-hidden={"true"}>{"→"}</span>
+                  </button>
+                </div>
               </div>
               <section className={"customer-choice-card"} id={"why-choose-us"} aria-labelledby={"customer-choice-heading"}>
                 <div className={"customer-choice-header"}>

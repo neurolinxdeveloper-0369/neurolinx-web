@@ -1,3 +1,5 @@
+import CurtainModule from '../CurtainModule.jsx';
+
 export default function WhatWeBuild() {
   return (
     <html lang={"en"}>
@@ -110,7 +112,7 @@ export default function WhatWeBuild() {
             <div className="background-grid-lines" aria-hidden="true">
               {[1, 2, 3, 4, 5].map((line) => <div key={line} className="grid-line" />)}
             </div>
-            <button className={"what-we-build-slide-control"} type={"button"} aria-label={"Swipe to see products: show power clamps"} hidden>
+            <button className={"what-we-build-slide-control"} type={"button"} aria-label={"Swipe to see products: show energy modules"} hidden>
               <span>{"Swipe to see products"}</span>
               <span className={"what-we-build-slide-arrow"} aria-hidden={"true"}>{"→"}</span>
             </button>
@@ -118,8 +120,12 @@ export default function WhatWeBuild() {
               <iframe className={"smartgang-product-view"} src={"smartgang-8-switch-smart-control/dist/panel.html?layout=bottom"} title={"Interactive SmartGang eight-switch panel"} loading={"lazy"}></iframe>
             </div>
             <div className={"what-we-build-products what-we-build-power-clamps"} data-product-slide={""} hidden>
-              <div className={"product-view product-view-single-phase"} data-product-view={""} aria-label={"Single-phase power clamp"}></div>
-              <div className={"product-view product-view-three-phase"} data-product-view={""} aria-label={"Three-phase power clamp"}></div>
+              <div className={"product-view product-view-single-phase"} data-product-view={""} aria-label={"Single-Phase Energy Module"}></div>
+              <div className={"product-view product-view-three-phase"} data-product-view={""} aria-label={"Three-Phase Energy Module"}></div>
+            </div>
+            <CurtainModule />
+            <div className="what-we-build-products water-controller-slide" data-product-slide="" hidden>
+              <div className="product-view product-view-water" data-product-view="" aria-label="Water Level Controller"></div>
             </div>
           </section>
         </main>

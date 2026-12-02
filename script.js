@@ -859,39 +859,153 @@ if (solutionCarousel) {
 
 const productCard = document.querySelector('.what-we-build-heading-card');
 if (productCard) {
-  const [touchPanels, powerClamps] = productCard.querySelectorAll('[data-product-slide]');
+  const slides = [...productCard.querySelectorAll('[data-product-slide]')];
   const slideControl = productCard.querySelector('.what-we-build-slide-control');
-  if (productCard.classList.contains('wwb-page-showcase')) {
-    const panelFrame = touchPanels.querySelector('iframe');
+  const panelFrame = slides[0]?.querySelector('iframe');
+  let currentSlide = 0;
+  let panelIs3D = false;
+
+  function syncShowcaseBackground() {
+    if (productCard.classList.contains('wwb-page-showcase')) {
+      productCard.classList.toggle('is-3d-view', currentSlide === 0 && panelIs3D);
+    }
+  }
+
+  if (panelFrame && productCard.classList.contains('wwb-page-showcase')) {
     window.addEventListener('message', (event) => {
       if (event.origin !== location.origin || event.source !== panelFrame.contentWindow || event.data?.type !== 'smartgang-view') return;
-      productCard.classList.toggle('is-3d-view', event.data.is3D === true);
+      panelIs3D = event.data.is3D === true;
+      syncShowcaseBackground();
     });
   }
 
-  if (touchPanels && powerClamps && slideControl) {
+  if (slides.length > 1 && slideControl) {
     const arrow = slideControl.querySelector('.what-we-build-slide-arrow');
+    const labels = ['touch panels', 'energy modules', 'curtain module', 'water level controller'];
     slideControl.hidden = false;
 
     slideControl.addEventListener('click', () => {
-      const showPowerClamps = powerClamps.hidden;
-      touchPanels.hidden = showPowerClamps;
-      powerClamps.hidden = !showPowerClamps;
-      slideControl.setAttribute('aria-label', showPowerClamps
-        ? 'Swipe to see products: show touch panels'
-        : 'Swipe to see products: show power clamps');
-      arrow.textContent = showPowerClamps ? '←' : '→';
+      slides[currentSlide].hidden = true;
+      currentSlide = (currentSlide + 1) % slides.length;
+      slides[currentSlide].hidden = false;
+      const nextSlide = (currentSlide + 1) % slides.length;
+      slideControl.setAttribute('aria-label', 'Swipe to see products: show ' + labels[nextSlide]);
+      arrow.textContent = nextSlide === 0 ? '←' : '→';
+      syncShowcaseBackground();
     });
   }
 }
+
+document.querySelectorAll('[data-curtain-module]').forEach((module) => {
+  const model = module.querySelector('[data-curtain-model]');
+  const syncModel = () => module.classList.toggle('is-retrofit', model.value === 'retrofit');
+  model.addEventListener('change', syncModel);
+  syncModel();
+  const opening = module.querySelector('[data-curtain-opening]');
+  const syncOpening = () => module.classList.toggle('is-split', opening.value === 'split');
+  opening.addEventListener('change', syncOpening);
+  syncOpening();
+  const buttons = [...module.querySelectorAll('[data-curtain-action]')];
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      module.classList.toggle('is-open', button.dataset.curtainAction === 'open');
+      buttons.forEach((control) => control.setAttribute('aria-pressed', String(control === button)));
+    });
+  });
+});
 
 document.querySelectorAll('[data-product-view]').forEach((view) => {
   const model = document.createElement('div');
   model.className = 'product-model';
   model.setAttribute('aria-hidden', 'true');
+  const isWaterController = view.classList.contains('product-view-water');
+  const isModule = view.matches('.product-view-single-phase, .product-view-three-phase');
   for (const face of ['front', 'back', 'left', 'right', 'top', 'bottom']) {
     const surface = document.createElement('div');
     surface.className = 'product-face product-face-' + face;
+    if (face === 'front' && isWaterController) {
+      surface.innerHTML = `<svg class="water-controller-trim" viewBox="0 0 310 200" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M14 5 H261 Q270 5 274 12 L279 21 Q282 26 290 26 H295 Q305 26 305 36 V185 Q305 195 295 195 H49 Q40 195 36 188 L31 180 Q28 175 21 175 H15 Q5 175 5 165 V15 Q5 5 14 5 Z" />
+      </svg>
+      <div class="water-controller-print">
+        <header><strong>Water Level Controller</strong><span>Automatic tank refill and overflow control</span></header>
+        <div class="water-controller-status">
+          <span data-light="red">Power</span><span data-light="orange">Motor ON</span>
+          <span data-light="green">Tank Low</span><span data-light="yellow">Sump Low</span>
+        </div>
+        <div class="water-controller-tanks">
+          <div>
+            <svg viewBox="0 0 60 72" aria-hidden="true">
+              <path d="M9 9v38h42V9 M15 12v29h29V12 M20 8v24h8 M36 16v9h7 M17 48v13 M30 48v13 M43 48v13"/>
+              <circle cx="17" cy="65" r="2"/><circle cx="30" cy="65" r="2"/><circle cx="43" cy="65" r="2"/>
+            </svg>
+            Sump
+          </div>
+          <div>
+            <svg viewBox="0 0 60 72" aria-hidden="true">
+              <path d="M9 4v43h42V4 M15 8v33h29V8 M21 6v29h8 M36 11v13h7 M17 48v13 M30 48v13 M43 48v13"/>
+              <circle cx="17" cy="65" r="2"/><circle cx="30" cy="65" r="2"/><circle cx="43" cy="65" r="2"/>
+            </svg>
+            Overhead tank
+          </div>
+        </div>
+        <div class="water-controller-mode"><span>Auto</span><i></i><span>Manual</span></div>
+      </div>
+      <div class="water-controller-terminals">
+        <div class="water-terminal-group"><span class="water-terminal-group-name">Underground sump</span><span class="water-terminal-position"><span class="water-pin-label">C</span><span class="module-terminal"></span></span><span class="water-terminal-position"><span class="water-pin-label">BS</span><span class="module-terminal"></span></span><span class="water-terminal-position"><span class="water-pin-label">C</span><span class="module-terminal"></span></span><span class="water-terminal-position"><span class="water-pin-label">TS</span><span class="module-terminal"></span></span></div>
+        <div class="water-terminal-group"><span class="water-terminal-group-name">Overhead tank</span><span class="water-terminal-position"><span class="water-pin-label">C</span><span class="module-terminal"></span></span><span class="water-terminal-position"><span class="water-pin-label">BS</span><span class="module-terminal"></span></span><span class="water-terminal-position"><span class="water-pin-label">C</span><span class="module-terminal"></span></span><span class="water-terminal-position"><span class="water-pin-label">TS</span><span class="module-terminal"></span></span></div>
+        <div class="water-terminal-group"><span class="water-terminal-position"><span class="water-pin-label">N</span><span class="module-terminal"></span></span><span class="water-terminal-position"><span class="water-pin-label">P</span><span class="module-terminal"></span></span><span class="water-terminal-position"><span class="water-pin-label">L</span><span class="module-terminal"></span></span></div>
+      </div>`;
+    }
+    if (face === 'bottom' && isWaterController) {
+      surface.innerHTML = '<div class="water-controller-wire-entry"><div class="water-terminal-group"><span></span><span></span><span></span><span></span></div><div class="water-terminal-group"><span></span><span></span><span></span><span></span></div><div class="water-terminal-group"><span></span><span></span><span></span></div></div>';
+    }
+    if (face === 'front' && isModule) {
+      const print = document.createElement('span');
+      print.className = 'module-face-print';
+      print.textContent = view.getAttribute('aria-label');
+      const indicators = document.createElement('div');
+      indicators.className = 'module-leds';
+      for (const [name, color] of [['Power', 'red'], ['Alert', 'yellow'], ['Internet stable', 'blue']]) {
+        const indicator = document.createElement('span');
+        indicator.dataset.color = color;
+        indicator.textContent = name;
+        indicators.append(indicator);
+      }
+      surface.append(print, indicators);
+    }
+    if (isModule && (face === 'top' || face === 'bottom')) {
+      const wireEntry = document.createElement('div');
+      wireEntry.className = 'module-wire-entry';
+      const terminalCount = view.classList.contains('product-view-three-phase') ? 4 : 2;
+      for (let position = 0; position < terminalCount; position++) {
+        wireEntry.append(document.createElement('span'));
+      }
+      surface.append(wireEntry);
+    }
+    if (face === 'back' && (isModule || isWaterController)) {
+      for (let corner = 0; corner < 4; corner++) {
+        const screw = document.createElement('span');
+        screw.className = 'module-case-screw';
+        surface.append(screw);
+      }
+    }
+    if (face === 'back' && isModule) {
+      const threePhase = view.classList.contains('product-view-three-phase');
+      const pins = threePhase ? ['R', 'Y', 'B', 'N'] : ['L', 'N'];
+      for (const label of ['IN', 'OUT']) {
+        const bank = document.createElement('div');
+        bank.className = 'module-terminal-bank';
+        bank.dataset.label = label;
+        for (const pin of pins) {
+          const terminal = document.createElement('span');
+          terminal.className = 'module-terminal';
+          terminal.dataset.pin = pin;
+          bank.append(terminal);
+        }
+        surface.append(bank);
+      }
+    }
     model.append(surface);
   }
   view.append(model);
@@ -902,11 +1016,16 @@ document.querySelectorAll('[data-product-view]').forEach((view) => {
   let yaw = 18;
   let pitch = -12;
   let drag;
+  let rotationFrame;
   function rotate(nextPitch, nextYaw) {
     pitch = nextPitch;
     yaw = nextYaw;
-    model.style.setProperty('--pitch', pitch + 'deg');
-    model.style.setProperty('--yaw', yaw + 'deg');
+    if (rotationFrame !== undefined) return;
+    rotationFrame = requestAnimationFrame(() => {
+      rotationFrame = undefined;
+      if (!view.getClientRects().length) return;
+      model.style.transform = 'rotateX(' + pitch + 'deg) rotateY(' + yaw + 'deg)';
+    });
   }
 
   view.addEventListener('pointerdown', (event) => {
@@ -918,7 +1037,11 @@ document.querySelectorAll('[data-product-view]').forEach((view) => {
     if (drag?.id !== event.pointerId) return;
     rotate(drag.pitch - (event.clientY - drag.y) * 0.8, drag.yaw + (event.clientX - drag.x) * 0.8);
   });
-  view.addEventListener('lostpointercapture', () => { drag = undefined; });
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    view.addEventListener(event, ({ pointerId }) => {
+      if (drag?.id === pointerId) drag = undefined;
+    });
+  }
 
   const directions = { ArrowUp: [15, 0], ArrowDown: [-15, 0], ArrowLeft: [0, -15], ArrowRight: [0, 15] };
   view.addEventListener('keydown', (event) => {
