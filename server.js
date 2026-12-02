@@ -21,7 +21,7 @@ const server = http.createServer((req, res) => {
     reqUrl = '/index.html';
   }
 
-  const filePath = path.join(__dirname, reqUrl);
+  const filePath = path.join(__dirname, 'dist', reqUrl);
 
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {

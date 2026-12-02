@@ -4,8 +4,9 @@
   "description": "Total black hero page for Neurolinx",
   "main": "server.js",
   "scripts": {
+    "build": "esbuild src/build.jsx --bundle --platform=node --packages=external --jsx=automatic --outfile=node_modules/.cache/site-build.cjs && node node_modules/.cache/site-build.cjs",
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "npm run build && npm start"
   },
   "keywords": [
     "neurolinx",
@@ -15,6 +16,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
     "three": "0.186.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
   }
 }

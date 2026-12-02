@@ -813,59 +813,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
 const solutionCarousel = document.querySelector('.solution-product-carousel');
 if (solutionCarousel) {
-  const dots = solutionCarousel.querySelector('.solution-product-dots');
-  const controls = Array.from(dots.querySelectorAll('button[aria-controls]'));
+  const controlsGroup = solutionCarousel.querySelector('.solution-product-dots');
+  const controls = Array.from(controlsGroup.querySelectorAll('button[aria-controls]'));
   const slides = controls.map((button) => document.getElementById(button.getAttribute('aria-controls')));
-  const autoplayButton = dots.querySelector('[data-solution-autoplay]');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const slideDelay = 6000;
-  let autoplay = !reducedMotion.matches;
-  let activeIndex = 0;
-  let visible = false;
-  let timer;
-
-  const showSolution = (index) => {
-    activeIndex = index;
+  controlsGroup.hidden = false;
+  controls.forEach((button, index) => button.addEventListener('click', () => {
     slides.forEach((slide, slideIndex) => {
       const active = slideIndex === index;
       slide.hidden = !active;
       if (active) controls[slideIndex].setAttribute('aria-current', 'true');
       else controls[slideIndex].removeAttribute('aria-current');
     });
-  };
-
-  const scheduleSolution = () => {
-    window.clearTimeout(timer);
-    if (!autoplay || !visible || document.hidden || solutionCarousel.matches(':hover, :focus-within')) return;
-    timer = window.setTimeout(() => {
-      showSolution((activeIndex + 1) % slides.length);
-      scheduleSolution();
-    }, slideDelay);
-  };
-
-  const setSolutionAutoplay = (enabled) => {
-    autoplay = enabled;
-    autoplayButton.textContent = enabled ? 'Pause' : 'Play';
-    autoplayButton.setAttribute('aria-label', enabled ? 'Pause automatic solution rotation' : 'Play automatic solution rotation');
-    scheduleSolution();
-  };
-
-  dots.hidden = false;
-  setSolutionAutoplay(autoplay);
-  controls.forEach((button, index) => button.addEventListener('click', () => {
-    showSolution(index);
-    scheduleSolution();
   }));
-  autoplayButton.addEventListener('click', () => setSolutionAutoplay(!autoplay));
-  reducedMotion.addEventListener('change', (event) => setSolutionAutoplay(!event.matches));
-  document.addEventListener('visibilitychange', scheduleSolution);
-  ['pointerenter', 'pointerleave', 'focusin'].forEach((event) => solutionCarousel.addEventListener(event, scheduleSolution));
-  solutionCarousel.addEventListener('focusout', () => window.setTimeout(scheduleSolution, 0));
-  const solutionObserver = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    scheduleSolution();
-  });
-  solutionObserver.observe(solutionCarousel);
 }
 
 const productCard = document.querySelector('.what-we-build-heading-card');

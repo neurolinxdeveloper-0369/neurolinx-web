@@ -1,8 +1,9 @@
 FROM node:22-alpine AS build
 WORKDIR /src
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
-COPY *.html *.css *.js apartment-optimized.glb ./
+RUN npm ci
+COPY *.css *.js apartment-optimized.glb ./
+COPY src/ ./src/
 COPY assets/ ./assets/
 COPY smartgang-8-switch-smart-control/dist/ ./smartgang-8-switch-smart-control/dist/
 
@@ -14,7 +15,7 @@ RUN set -eu; \
       printf '%s  apartment.download\n' "$checksum" | sha256sum -c -; \
       mv apartment.download apartment-optimized.glb; \
     fi; \
-    rm server.js package.json package-lock.json
+    npm run build
 
 FROM nginx:alpine
-COPY --from=build /src/ /usr/share/nginx/html/
+COPY --from=build /src/dist/ /usr/share/nginx/html/

@@ -59,7 +59,6 @@
 
 ## 🚀 Live Preview
 
-The local server is running:
-👉 **[http://localhost:3001](http://localhost:3001)**
+Install dependencies with `npm ci`, then run `npm run dev` and open [localhost:3001](http://localhost:3001).
 
-Or open [`index.html`](./index.html) directly in any browser.
+Edit the React page components in `src/pages`. Run `npm run build` to generate the five public HTML routes in `dist`. Portainer runs the same build in Docker.
