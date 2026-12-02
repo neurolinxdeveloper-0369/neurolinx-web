@@ -408,6 +408,11 @@ export default function Index() {
                 <p>{"Developed two versions of Fog PASS for railway operations in fog and low visibility."}</p>
               </li>
               <li>
+                <div className="home-work-rms-image">
+                  <img src="/assets/rms-dashboard-laptop.png"
+                    alt="A laptop displaying the Neurolinx RMS wind and solar generation dashboard"
+                    width="1536" height="1024" loading="lazy" decoding="async" />
+                </div>
                 <span>{"Renewable energy"}</span>
                 <h3>{"Solar & Wind Generation Monitoring"}</h3>
                 <p>{"Designed hardware to monitor AC energy generation from solar and wind systems, with GSM, Wi-Fi, Ethernet, RS-485, and RS-232 connectivity."}</p>
